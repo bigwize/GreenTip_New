@@ -1,0 +1,77 @@
+import React, { Component } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    StatusBar,
+    BackHandler
+} from 'react-native';
+import { color } from 'react-native-reanimated';
+import { ScrollView } from 'react-native-gesture-handler';
+
+export default class AboutUS extends Component {
+
+    static navigationOptions = {
+        title: 'About Us',
+        headerStyle: {
+            backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+        headerTitleStyle: {
+            fontSize: 20,
+        },
+    };
+    constructor(props) {
+        super(props);
+        this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+    }
+    componentWillMount() {
+        BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+    
+    componentWillUnmount() {
+        BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+    
+    handleBackButtonClick() {
+        console.log("hello_props", this.props);
+        this.props.navigation.goBack(null);
+        // BackHandler.exitApp();
+        return true;
+    }
+
+    render(){
+        return(
+            <ScrollView>
+                <View style={{ flex: 1, backgroundColor: 'white' }}>
+                    <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+                    <Text style={styles.paraText}>
+                        GreenTIP is an interactive platform developed by Grass Roots Research & Creation India (P) Limited to hand-hold with stakeholders in the field of environment for sustainable development. GRC India (P) Ltd. is a pioneer environmental consultancy organization working in the field of environment and EIA since 2006. GRC India has been providing optimal solutions for Environmental Clearances for Industrial and Infrastructural sectoral projects. We have a pool of experts for the entire range of functional areas, who can guide and provide the most satisfactory solutions in the environmental field.
+                    </Text>
+                    <Text style={styles.paraText}>
+                        For more information regarding GRC India, you can visit our website www.grc-india.com
+                    </Text>
+                    <Text style={styles.paraText}>
+                    The modus operandi for creating the GreenTIP platform is to make people aware of environmental issues and their probable and possible solutions which they try and find out at various locations...
+                    </Text>
+                </View>
+
+                {/* <View style={{marginTop: 10}}>
+                    <Text style={{ backgroundColor: '#f4f4f4', padding: 8,paddingLeft:10, fontSize: 16, textAlign:'left',color:'#0ea457' }}>How GreenTip Works?</Text>
+                </View> */}
+            </ScrollView>
+        )
+    }
+}
+
+const styles = StyleSheet.create({
+    paraText: {
+        justifyContent: 'center',
+        color: '#444',
+        padding: 10,
+        paddingBottom: 0,
+        fontSize: 18,
+        textAlign: 'justify'
+    }
+});

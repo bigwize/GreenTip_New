@@ -1,0 +1,820 @@
+import React from "react";
+import{StyleSheet,View,ActivityIndicator,FlatList,Text,TouchableOpacity,Image} from "react-native";
+import { Icon } from "react-native-elements";
+
+export default class Test extends React.Component { 
+  constructor(props) {
+    super(props)
+    this.state = {
+      loading: false,
+      dataSource: [],
+     };
+  }
+
+
+
+
+                <View style={{ flex: 1, flexDirection: 'row', padding: 10 }}>
+
+                <Image source={{ uri: 'http://grcgreentip.com/assets/uploads/users/' + item.image }}
+                  style={{
+                    width: 50, height: 50, borderRadius: 150 / 2, marginTop: 10, marginLeft: 5
+                  }} />
+
+                <View style={{ flex: 1, flexDirection: 'column' }}>
+
+
+
+                  <Text style={{ color: 'white', padding: 5, fontSize: 15, color: '#3C3C3C', marginLeft: 10 }}>{item.name}</Text>
+
+                  <Text style={{ color: 'white', paddingTop: 5, paddingBottom: 5, fontSize: 15, color: '#ACABAB', marginLeft: 15 }}>{item.email}</Text>
+
+                </View>
+
+
+              </View>
+
+
+
+
+
+
+
+ <View style={{ flex: 1, flexDirection: 'column' }}>
+                                                        <View style={{
+                                                            position: 'relative',
+                                                            flexDirection: 'row',
+                                                            backgroundColor: '#fff',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'flex-start',
+                                                            margin: 10,
+                                                            height: 40,
+                                                            paddingHorizontal: 10
+                                                        }}>
+                                                            <TouchableHighlight
+                                                                style={{
+                                                                    justifyContent: 'flex-start',
+                                                                    alignContent: 'center',
+                                                                    borderRadius: 5,
+                                                                    paddingLeft: 10,
+                                                                }}
+                                                                underlayColor="transparent"
+                                                                onPress={() => this.setState({ indexChecked: item.id,indexChecked_Name:item.name })}
+                                                            >
+                                                                <View style={{
+                                                                    justifyContent: 'space-between',
+                                                                    alignItems: 'center',
+                                                                    height: '100%',
+                                                                    flexDirection: 'row'
+                                                                }}>
+                                                                    <Text style={{
+                                                                        lineHeight: 40,
+                                                                        color: 'black'
+                                                                    }}>{item.name}</Text>
+
+                                                                    {this.state.indexChecked === item.id && <Image source={iconChecked} style={{ marginRight: 20 }} />}
+                                                                </View>
+                                                            </TouchableHighlight>
+                                                        </View>
+                                                    </View>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+              import React, { Component } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  TouchableOpacity,
+  TouchableHighlight,
+  Image,
+  ImageBackground,
+  Alert,
+  Icon,
+  tintColor,
+  ScrollView,
+  StatusBar,
+  FlatList,
+  ActivityIndicator,
+  Platform,
+  Dimensions
+} from 'react-native';
+import { SearchBar } from 'react-native-elements';
+import AsyncStorage from '@react-native-community/async-storage';
+const iconChecked = require("../imgs/check.png");
+const width = Dimensions.get("window").width;
+
+
+export default class AssignExpert extends Component {
+
+  static navigationOptions = {
+
+
+    title: 'Assign to expert',
+    headerStyle: {
+      backgroundColor: '#0ea457',
+    },
+    headerTintColor: '#FFFFFF',
+    headerTitleAlign: 'center',
+
+    headerTitleStyle: {
+      fontSize: 20,
+    },
+  };
+
+  constructor(props) {
+    super(props);
+    //setting default state
+    this.state = { isLoading: true, search: '' };
+    this.arrayholder = [];
+  }
+  state = {
+    total_inbox: '',
+    isVisible: false, //state of modal default false
+    isPopoverVisible: false,
+    popoverPlacement: 'bottom',
+    isModalVisible: false,
+
+
+  }
+
+
+  componentDidMount = async () => {
+    const userIdnewww = await AsyncStorage.getItem('id')
+
+    var params = {
+      'user_id': userIdnewww,
+      'start': '1',
+      'per_page': '10',
+      'list_by': 'expert_user',
+
+    };
+    console.log('params', params)
+    var formData = new FormData();
+
+    for (var k in params) {
+      formData.append(k, params[k]);
+    }
+    return fetch('http://grcgreentip.com/api/v1/users/admin_users', {
+      method: 'POST',
+      headers: {
+        'authorisation': this.authorisationToken
+      },
+      body: formData,
+    }).then((response) => response.json())
+
+      .then((responseJson) => {
+        console.log(responseJson)
+        if (responseJson.status === true) {
+          const data = responseJson.data;
+          this.setState(
+            {
+              isLoading: false,
+              dataSource: data.end_user_list,
+            },
+            function () {
+              this.arrayholder = data.end_user_list;
+            }
+          );
+
+
+          //Alert.alert(responseJson.message);
+
+        } else if (responseJson.status === false) {
+          Alert.alert('Error', responseJson.message);
+        }
+      })
+      .catch(error => {
+        this.setState({ loader: false });
+        console.log(error);
+      })
+  }
+  search = text => {
+    console.log(text);
+  };
+  clear = () => {
+    this.search.clear();
+  };
+  SearchFilterFunction(text) {
+    //passing the inserted text in textinput
+    const newData = this.arrayholder.filter(function (item) {
+      //applying filter for the inserted text in search bar
+      const itemData = item.name ? item.name.toUpperCase() : ''.toUpperCase();
+      const textData = text.toUpperCase();
+      return itemData.indexOf(textData) > -1;
+    });
+    this.setState({
+      //setting the filtered newData on datasource
+      //After setting the data it will automatically re-render the view
+      dataSource: newData,
+      search: text,
+    });
+  }
+  ListViewItemSeparator = () => {
+    //Item sparator view
+    return (
+      <View
+        style={{
+          height: 0.3,
+          width: '100%',
+          backgroundColor: '#080808',
+        }}
+      />
+    );
+  };
+
+
+
+
+  Assign_Query_To_Expert = async (expert_id) =>{
+ 
+    const user_id = await AsyncStorage.getItem('id')
+    const query_id = navigation.getParam('id');
+
+    var params = {
+      'query_id':query_id,
+      'expert_id': expert_id,
+      'user_id': user_id,
+    };
+
+    console.log('params', params)
+    var formData = new FormData();
+
+    for (var k in params) {
+      formData.append(k, params[k]);
+    }
+
+    fetch('http://grcgreentip.com/api/v1/users/query_assign_to_expert', {
+      method: 'POST',
+      headers: {
+        'authorisation': this.authorisationToken
+      },
+      body: formData,
+    }).then((response) => response.json())
+
+      .then((responseJson) => {
+        console.log(responseJson)
+        if (responseJson.status === true) {
+          const type = responseJson.data;
+
+          this.setState(
+            {
+              isLoading: false,
+              
+            },
+            function () {
+              // this.arrayholder = type.queries;
+            }
+          );
+
+
+          Alert.alert(responseJson.message);
+
+
+        } else if (responseJson.status === false) {
+          Alert.alert('Error', responseJson.message);
+        }
+      })
+      .catch(error => {
+        this.setState({ loader: false });
+        console.log(error);
+      })
+    
+  }
+
+
+  render() {
+    const { navigation } = this.props;
+    const query = navigation.getParam('query');
+    const enduser_image = navigation.getParam('enduser_image');
+    const imgPath = navigation.getParam('imgPath');
+
+
+    return (
+
+      <View style={{ flex: 1 }}>
+
+        <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+        <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', padding: 10 }}>
+
+          <Image source={{ uri: imgPath + enduser_image }}
+            style={{
+              width: 40, height: 40, borderRadius: 150 / 2, marginLeft: 5
+            }} />
+
+
+          <View style={{ flex: 1, flexDirection: 'column', height: '100%' }}>
+
+
+
+            <Text style={{ color: 'white', padding: 5, fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5 }}>{query}</Text>
+
+
+          </View>
+
+
+        </View>
+
+        <View>
+          <Text style={{ backgroundColor: '#f4f4f4', paddingTop: 5, paddingLeft: 10, fontSize: 16 }}>Search expert</Text>
+        </View>
+
+
+
+
+
+        <View style={stylessssss.container}>
+
+          <View style={stylessssss.SectionStyle}>
+
+
+
+            <Image
+              source={require('../imgs/search.png')}
+              style={stylessssss.ImageStyle}
+
+
+            />
+            <TextInput
+              style={{ flex: 1, marginLeft: 10 }}
+              onChangeText={text => this.SearchFilterFunction(text)}
+              value={this.state.search}
+              onClear={text => this.SearchFilterFunction('')}
+              underlineColorAndroid="transparent"
+              placeholder={'Violtion'}
+            />
+
+
+
+          </View>
+
+        </View>
+
+        <View style={styles.viewStyle}>
+          <FlatList
+            data={this.state.dataSource}
+            ItemSeparatorComponent={this.ListViewItemSeparator}
+            keyExtractor={(item) => item.id}
+            extraData={this.state}
+            //Item Separator View
+            renderItem={({ item }) => (
+              // Single Comes here which will be repeatative for the FlatListItems
+
+
+
+<View style={styles_search_expert.wrapContent}>
+<Image source={{ uri: 'http://grcgreentip.com/assets/uploads/users/' + item.image }} />
+<TouchableHighlight
+  style={styles_search_expert.boxSelect}
+  underlayColor="transparent"
+  onPress={() => this.setState({ indexChecked: item.id })}
+>
+  <View style={styles_search_expert.contentChecked}>
+    <Text style={styles_search_expert.alignCenter}>{item.name}</Text>
+    {this.state.indexecked === item.id && <Image source={iconChecked} style={styles_search_expert.iconChecked} />}
+  </View>
+</TouchableHighlight>
+</View>
+
+
+
+
+            )}
+
+            enableEmptySections={true}
+            style={{ marginTop: 10 }}
+            keyExtractor={(item, index) => index.toString()}
+          />
+
+          <TouchableHighlight onPress={() => {
+                              this.Assign_Query_To_Expert();
+                            }} style={[stylesssss.buttonContainer, stylesssss.loginButton]}
+          //  onPress={()=>this.props.navigation.navigate('NewQuery')}
+          >
+            <Text style={stylesssss.loginText}>Assign</Text>
+          </TouchableHighlight>
+        </View>
+
+      </View>
+
+
+
+    )
+
+
+  }
+
+
+
+}
+
+
+
+const stylessssss = StyleSheet.create({
+
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    marginTop: 10
+  },
+
+  SectionStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderColor: '#000',
+    height: 50,
+    borderBottomWidth: .5,
+    borderColor: '#000',
+  },
+
+  ImageStyle: {
+    padding: 10,
+    margin: 5,
+    height: 25,
+    width: 25,
+    marginRight: 5,
+    resizeMode: 'stretch',
+    alignItems: 'center'
+  },
+
+});
+
+
+const styles = StyleSheet.create({
+  viewStyle: {
+    justifyContent: 'center',
+    flex: 1,
+    backgroundColor: '#FFFFFF'
+  },
+  textStyle: {
+    padding: 10,
+  },
+  ImageStyle: {
+    padding: 5,
+    margin: 5,
+    height: 18,
+    marginLeft: 12,
+    width: 18,
+    resizeMode: 'stretch',
+    alignItems: 'flex-start'
+  },
+  searchIcon: {
+    padding: 10,
+  },
+  textInputStyle: {
+    height: 50,
+    borderWidth: 1,
+    paddingLeft: 10,
+    borderColor: '#C2C2C2',
+    backgroundColor: '#ffffff',
+  },
+});
+
+const styless = StyleSheet.create(
+  {
+    MainContainer:
+    {
+      alignItems: 'center',
+      margin: 5,
+      paddingTop: (Platform.OS === 'ios') ? 20 : 0
+    }
+
+  });
+
+
+
+  const styles_search_expert = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: "#a8e9f4"
+    },
+  
+    wrapContent: {
+      position: 'relative',
+      flexDirection: 'row',
+      backgroundColor: '#fff',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+      margin: 10,
+      height: 40,
+      paddingHorizontal: 10
+    },
+  
+    boxSelect: {
+      justifyContent: 'flex-start',
+      alignContent: 'center',
+      borderRadius: 5,
+      paddingLeft: 10,
+      width: width - 40
+    },
+  
+    contentChecked: {
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      height: '100%',
+      flexDirection: 'row'
+    },
+  
+    iconChecked: {
+      marginRight: 20
+    },
+  
+    alignCenter: {
+      lineHeight: 40,
+      color: 'black'
+    },
+  
+    title: {
+      padding: 10
+    }
+  });
+
+const stylesssss = StyleSheet.create({
+  container: {
+
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  inputContainer: {
+    borderBottomColor: '#F5FCFF',
+    borderRadius: 3,
+    borderBottomWidth: 1,
+    width: '90%',
+    height: 45,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  inputs: {
+    height: 45,
+    marginLeft: 16,
+    borderBottomColor: '#FFFFFF',
+    flex: 1,
+    textAlign: 'left'
+  },
+  input: {
+    margin: 5,
+    height: 100,
+    borderColor: '#F4F4F4',
+    borderWidth: 1,
+    marginBottom: 10,
+    textAlignVertical: 'top',
+  },
+  inputIcon: {
+    width: 30,
+    height: 30,
+    marginLeft: 15,
+    justifyContent: 'center'
+  },
+  buttonContainer: {
+    height: 55,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    borderRadius: 3,
+  },
+  signupButton: {
+    backgroundColor: "#00AD39",
+    justifyContent: 'center',
+  },
+  loginButton: {
+    backgroundColor: "#0ea457",
+    justifyContent: 'center',
+    width: '100%'
+  },
+  signUpText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+
+  },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,   //half radius will make it cirlce,
+    backgroundColor: 'red'
+  },
+  headline: {
+    textAlign: 'center', // <-- the magic
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginTop: 0,
+    width: 200,
+    backgroundColor: 'yellow',
+  },
+  loginText: {
+    color: 'white',
+    fontSize: 18,
+
+
+  }
+});
+
+
+
+
+
+  componentDidMount() {this.fetchData();}
+  
+  fetchData = () => {this.setState({loading: true});
+  
+  fetch("https://jsonplaceholder.typicode.com/photos")
+    .then(response => response.json())
+    .then(responseJson => {
+      responseJson = responseJson.map(item => {
+        item.isSelect = false;
+        item.selectedClass = styles.list;
+        
+        return item;
+      });
+   
+      this.setState({
+        loading: false,
+        dataSource: responseJson,
+      });
+    }).catch(error => {this.setState({loading: false});
+   });
+  };
+
+FlatListItemSeparator = () => <View style={styles.line} />;
+
+selectItem = data => {
+  data.item.isSelect = !data.item.isSelect;
+  data.item.selectedClass = data.item.isSelect ? styles.selected : styles.list;
+
+  const index = this.state.dataSource.findIndex(
+    item => data.item.id === item.id
+  );
+
+  this.state.dataSource[index] = data.item;
+
+  this.setState({
+    dataSource: this.state.dataSource,
+  });
+};
+
+goToStore = () =>this.props.navigation.navigate("Expenses", {selected: this.state.selected,});
+
+renderItem = data =>
+  <TouchableOpacity
+    style={[styles.list, data.item.selectedClass]}      
+    onPress={() => this.selectItem(data)}
+  >
+  <Image
+    source={{ uri: data.item.thumbnailUrl }}
+    style={{ width: 40, height: 40, margin: 6 }}
+  />
+  <Text style={styles.lightText}>  {data.item.title.charAt(0).toUpperCase() + data.item.title.slice(1)}  </Text>
+</TouchableOpacity>
+
+render() {
+  const itemNumber = this.state.dataSource.filter(item => item.isSelect).length;
+  if (this.state.loading) {return (
+    <View style={styles.loader}>
+     <ActivityIndicator size="large" color="purple" />
+    </View>
+  );
+}
+ 
+ return (
+   <View style={styles.container}>
+   <FlatList
+     data={this.state.dataSource}
+    ItemSeparatorComponent={this.FlatListItemSeparator}
+    renderItem={item => this.renderItem(item)}
+    keyExtractor={item => item.id.toString()}
+    extraData={this.state}
+   />
+
+  <View style={styles.numberBox}>
+    <Text style={styles.number}>{itemNumber}</Text>
+  </View>
+  
+ 
+</View>
+);}}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#192338",
+    paddingVertical: 50,
+    position: "relative"
+   },
+  title: {
+    fontSize: 20,
+    color: "#fff",
+    textAlign: "center",
+    marginBottom: 10
+  },
+  loader: {
+    flex: 1, 
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff"
+  },
+  list: {
+    paddingVertical: 5,
+    margin: 3,
+    flexDirection: "row",
+    backgroundColor: "#192338",
+    justifyContent: "flex-start",
+    alignItems: "center",
+    zIndex: -1
+  },
+  lightText: {
+    color: "#f7f7f7",
+    width: 200,
+    paddingLeft: 15,
+    fontSize: 12
+   },
+  line: {
+    height: 0.5,
+    width: "100%",
+    backgroundColor:"rgba(255,255,255,0.5)"
+  },
+  icon: {
+    position: "absolute",  
+    bottom: 20,
+    width: "100%", 
+    left: 290, 
+    zIndex: 1
+  },
+  numberBox: {
+    position: "absolute",
+    bottom: 75,
+    width: 30,
+    height: 30,
+    borderRadius: 15,  
+    left: 330,
+    zIndex: 3,
+    backgroundColor: "#e3e3e3",
+    justifyContent: "center",
+    alignItems: "center"
+  },
+  number: {fontSize: 14,color: "#000"},
+  selected: {backgroundColor: "#FA7B5F"},
+  });
+
+
+
+
+
+<TouchableHighlight onPress={() => {
+        this.setState({ visible:true })
+        alert('huy')
+      }} 
+      // onPress={this.UserLoginFunction}
+      >
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', bottom: 15 }}>
+          <Image source={require('../imgs/edit_icon.png')} style={{ marginRight: 10 }} />
+        </View>
+      </View>
+      </TouchableHighlight>
+
+
+        <TouchableHighlight onPress={() => {
+                            this.setState({ isModalVisible: false })
+                        }}>
+
+
+                         <Modal
+                    animationType={"fade"}
+                    transparent={false}
+                    visible={this.state.isModalVisible}
+                    onRequestClose={() => { console.log("Modal has been closed.") }}>
+                    {/*All views of Modal*/}
+                    <View >
+
+                       
+
+                    </View>
+                </Modal>

@@ -1,0 +1,393 @@
+import React, { Component } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  TouchableOpacity,
+  TouchableHighlight,
+  Image,
+  ImageBackground,
+  Alert,
+  Icon,
+  StatusBar,
+  ScrollView,
+  tintColor,
+  BackHandler,
+  FlatList, ActivityIndicator
+} from 'react-native';
+// import {
+//     Menu,
+//     MenuProvider,
+//     MenuOptions,
+//     MenuOption,
+//     MenuTrigger,
+//   } from 'react-native-popup-menu';
+import { Popover, PopoverContainer } from 'react-native-simple-popover';
+import Modal from 'react-native-modal';
+import { createAppContainer } from 'react-navigation';
+import { createStackNavigator } from 'react-navigation-stack';
+import AsyncStorage from '@react-native-community/async-storage';
+
+
+export default class NewQuery extends Component {
+
+
+  static navigationOptions = {
+    title: 'New Query',
+    headerStyle: {
+      backgroundColor: '#0ea457',
+    },
+    headerTintColor: '#FFFFFF',
+    headerTitleAlign: 'center',
+
+    headerTitleStyle: {
+      fontSize: 20,
+
+    },
+    headerRight: () => (
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', bottom: 15 }}>
+          <Image source={require('../imgs/inbox_icon.png')} style={{ marginRight: 10 }} />
+        </View>
+        <View style={{ position: 'absolute', right: 10, bottom: 20, alignSelf: 'flex-end', borderRadius: 15, backgroundColor: 'red', width: 18, height: 18 }}>
+          <Text style={{ color: '#FFFFFF', fontSize: 12, textAlign: 'center', fontWeight: 'bold' }}> 2 </Text>
+        </View>
+      </View>
+    ),
+  };
+
+  constructor(props) {
+    super(props);
+    this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+    this.state = {
+      total_inbox: '',
+      isVisible: false, //state of modal default false
+      isPopoverVisible: false,
+      popoverPlacement: 'left',
+      isModalVisible: false,
+      isLoading: true,
+      imgPath: ''
+    }
+
+
+  }
+
+
+
+
+
+  toggleModal = () => {
+    this.setState({ isModalVisible: !this.state.isModalVisible });
+  };
+
+
+
+
+  componentWillMount() {
+    BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    this.DashboardDataNewQuery();
+
+  }
+
+  componentWillUnmount() {
+    BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+  }
+
+  handleBackButtonClick() {
+    console.log("hello_props", this.props);
+    this.props.navigation.goBack(null);
+    // BackHandler.exitApp();
+    return true;
+  }
+
+
+
+
+  FlatListItemSeparator = () => {
+    return (
+      <View
+        style={{
+          height: 0.3,
+          width: '100%',
+          backgroundColor: '#080808',
+
+        }}
+      />
+    );
+  }
+  DashboardDataNewQuery = async () => {
+    // const { userId } = this.state;
+    //  console.log('state_state',this.state)
+    const userIdnewww = await AsyncStorage.getItem('id')
+
+    var params = {
+      'user_id': userIdnewww,
+      'response_type': 'all',
+
+    };
+    console.log('params', params)
+    var formData = new FormData();
+
+    for (var k in params) {
+      formData.append(k, params[k]);
+    }
+
+    fetch('http://grcgreentip.com/api/v1/users/dashboard', {
+      method: 'POST',
+      headers: {
+        'authorisation': this.authorisationToken
+      },
+      body: formData,
+    }).then((response) => response.json())
+
+      .then((responseJson) => {
+        console.log(responseJson)
+        if (responseJson.status === true) {
+          const type = responseJson.data;
+
+          this.setState(
+            {
+              isLoading: false,
+              dataSource: type.queries,
+              imgPath: type.imagepath
+            },
+            function () {
+              // this.arrayholder = type.queries;
+            }
+          );
+
+
+          //Alert.alert(responseJson.message);
+
+        } else if (responseJson.status === false) {
+          Alert.alert('Error', responseJson.message);
+        }
+      })
+      .catch(error => {
+        this.setState({ loader: false });
+        console.log(error);
+      })
+
+
+
+
+
+
+  }
+
+
+
+  render() {
+
+
+    if (this.state.isLoading) {
+      return (
+        <View style={stylesIndi.container}>
+          <ActivityIndicator
+            size="large"
+            color='#0ea457'
+            style={stylesIndi.activityIndicator} />
+        </View>
+      );
+    }
+    return (
+      <FlatList
+        data={this.state.dataSource}
+        ItemSeparatorComponent={this.FlatListItemSeparator}
+        //Item Separator View
+        renderItem={({ item }) => (
+          <PopoverContainer >
+
+            <View style={{ flex: 1 }}>
+
+
+              <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+              <View style={{ flex: 1, flexDirection: 'column' }}>
+                <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF' }}>
+                  <Image source={{ uri: this.state.imgPath + item.enduser_image }}
+                    style={{
+                      width: 40, height: 40, borderRadius: 150 / 2, marginTop: 20, marginLeft: 15
+                    }} />
+                  <View style={{ flex: 1, flexDirection: 'column', height: '100%' }}>
+                    <Text style={{ color: 'white', padding: 5, fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5, marginTop: 15 }}> {item.query} </Text>
+                    <Text style={{ color: 'white', fontSize: 14, color: '#ACABAB', marginLeft: 10 }}> Category: {item.category_name} </Text>
+                    <Text style={{ color: 'white', paddingTop: 5, paddingBottom: 5, fontSize: 14, color: '#ACABAB', marginLeft: 10 }}> Ask: {item.added_on}</Text>
+                  </View>
+
+                  <View style={styles.container}>
+                    <View style={{
+                      flex: 1, justifyContent: 'flex-start',
+                      alignItems: 'flex-start', flexDirection: 'column'
+                    }}>
+                      <Modal isVisible={this.state.isModalVisible}>
+                        <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF' }}>
+                          <Image source={require('../imgs/userImg.png')}
+                            style={{
+                              width: 60, height: 60, borderRadius: 150 / 2, marginTop: 5, marginLeft: 5
+                            }} />
+                          <View style={{ flex: 1, flexDirection: 'column', height: '100%' }}>
+                            <Text style={{ color: 'white', padding: 2, fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5 }}>I see him last night can be understood as "I saw him last night"? </Text>
+                            <TextInput style={styles.input}
+                              underlineColorAndroid="transparent"
+                              placeholder="Enter reason of discard"
+                              placeholderTextColor="#DDDDDD"
+                              autoCapitalize="none"
+                              multiline={true}
+                            />
+                          </View>
+                          <TouchableOpacity onPress={this.toggleModal}>
+                            <Image source={require('../imgs/close.png')}
+                              style={{
+                                borderRadius: 150 / 2, marginTop: 5, marginRight: 5
+                              }} />
+                          </TouchableOpacity>
+                        </View>
+                        <TouchableHighlight style={[styles.buttonContainer, styles.loginButton]}
+                        // onPress={this.UserLoginFunction}
+                        >
+                          <Text style={{ color: 'white', fontSize: 18 }}>Submit</Text>
+                        </TouchableHighlight>
+                      </Modal>
+                    </View>
+                  </View>
+                  <View style={styles.container}>
+                    <Popover placement={this.state.popoverPlacement}  arrowWidth={0}
+            arrowHeight={0} isVisible={this.state.isPopoverVisible} component={() => (
+                      <View style={{ borderColor: 'black', margin: 2, borderWidth: .4, backgroundColor: '#FFFFFF' ,marginRight: -5,marginTop:10}} >
+                        <TouchableOpacity onPress={() => this.props.navigation.navigate('AssignExpert')}>
+                          <Text style={{ backgroundColor: '#0ea457', padding: 10, color: 'white', fontSize: 15 }} > Assign To Expert!    </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity>
+                          <Text style={{ backgroundColor: '#FFFFFF', color: 'black', padding: 10, fontSize: 15 }}> Discard    </Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}>
+                      <TouchableOpacity onPress={() => { this.setState({ isPopoverVisible: !this.state.isPopoverVisible }) }}>
+                        <Image source={require('../imgs/dott.png')} style={{ borderRadius: 150 / 2, marginTop: 10, marginRight: 5 }} />
+                      </TouchableOpacity>
+                    </Popover>
+                  </View>
+                </View>
+
+              </View>
+
+            </View>
+          </PopoverContainer>
+
+        )}
+
+        enableEmptySections={true}
+        keyExtractor={(item, index) => index.toString()}
+      />
+
+
+    )
+
+  }
+}
+
+const stylesIndi = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 70
+  },
+  activityIndicator: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 80
+  }
+})
+
+const styless = StyleSheet.create(
+  {
+    MainContainer:
+    {
+
+      alignItems: 'center',
+      margin: 5,
+      paddingTop: (Platform.OS === 'ios') ? 20 : 0
+    }
+
+  });
+
+const styles = StyleSheet.create({
+  container: {
+
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  inputContainer: {
+    borderBottomColor: '#F5FCFF',
+    borderRadius: 3,
+    borderBottomWidth: 1,
+    width: '100%',
+    height: 45,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'flex-start'
+  },
+  inputs: {
+    height: 45,
+    marginLeft: 0,
+    borderBottomColor: '#FFFFFF',
+    flex: 1,
+    textAlign: 'left'
+  },
+  input: {
+    margin: 5,
+    height: 100,
+    borderColor: '#F4F4F4',
+    borderWidth: 1,
+    marginBottom: 20,
+    marginTop: 20,
+    textAlignVertical: 'top',
+    width: '100%'
+  },
+  inputIcon: {
+    width: 30,
+    height: 30,
+    marginLeft: 15,
+    justifyContent: 'flex-start'
+  },
+  buttonContainer: {
+    height: 55,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    borderRadius: 3,
+  },
+  signupButton: {
+    backgroundColor: "#00AD39",
+    justifyContent: 'center',
+  },
+  loginButton: {
+    backgroundColor: "#00AD39",
+    justifyContent: 'center',
+  },
+  signUpText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+
+  },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,   //half radius will make it cirlce,
+    backgroundColor: 'red'
+  },
+  headline: {
+    textAlign: 'center', // <-- the magic
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginTop: 0,
+    width: 200,
+    backgroundColor: 'yellow',
+  }
+});

@@ -1,0 +1,570 @@
+import React, { Component } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    ScrollView,
+    TextInput,
+    Button,
+    TouchableOpacity,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    StatusBar,
+    Modal,
+    SafeAreaView,
+    ActivityIndicator
+} from 'react-native';
+import AsyncStorage from '@react-native-community/async-storage';
+import { DrawerActions } from 'react-navigation-drawer';
+import { BackHandler } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
+
+import Icon from 'react-native-vector-icons/FontAwesome';
+
+
+export default class AddEndUser extends Component {
+
+
+    static navigationOptions = ({ navigation }) => {
+        const { params = {} } = navigation.state;
+        return {
+            title: 'Add End User',
+            headerStyle: {
+                backgroundColor: '#0ea457',
+            },
+            headerTintColor: '#FFFFFF',
+            headerTitleAlign: 'center',
+            headerTitleStyle: {
+                fontSize: 20,
+            },
+            //  headerRight: <Icon style={{ marginLeft:15,color:'#fff' }} name={'edit'} size={25} onPress={() => params.handleSave()} />
+
+        };
+    };
+
+
+    constructor(props) {
+        super(props);
+        this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+        this.state = {
+            isLoading: false,
+            visible: false,
+            isVisible: false, //state of modal default false  ,
+            First_name: '',
+            Last_name: '',
+            Email: '',
+            Password:'',
+            Phone:'',
+            Password: '',
+            Company_Name: '',
+            Occupation: '',
+            Education: '',
+            Expertise: '',
+        }
+    }
+
+
+
+    componentWillMount() {
+        BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    componentWillUnmount() {
+        BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    handleBackButtonClick() {
+        console.log("hello_props", this.props);
+        this.props.navigation.goBack(null);
+        // BackHandler.exitApp();
+        return true;
+    }
+
+
+    validate_field = () => {
+        const { First_name, Last_name, Email,Password, Phone, Company_Name, Occupation, Education, Expertise } = this.state;
+
+        const reg = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+        const name_ = /^[a-zA-Z]+$/;
+
+        if (name_.test(First_name) === false) {
+            alert("Enter Valid First Name")
+            return false
+        }
+        else if (name_.test(Last_name) === false) {
+            alert("Enter Valid Last Name")
+            return false
+        }
+
+        else if (reg.test(Email) === false) {
+            alert("Enter Valid Email Address")
+            return false
+        }
+        else if (Password.length < 8) {
+            alert("Password field must be at least 8 characters in length")
+            return false
+        }
+        else if (Phone == "") {
+            alert("Enter Mobile Number")
+            return false
+          }
+        else if (Company_Name == "") {
+            alert("Enter Company Name")
+            return false
+        }
+        else if (Occupation == "") {
+            alert("Enter Occupation")
+            return false
+        }
+        else if (Education == "") {
+            alert("Enter Education")
+            return false
+        }
+        else if (Expertise == "") {
+            alert("Enter Expertise Field")
+            return false
+        }
+
+        return true
+    }
+
+
+
+    Add_User = async () => {
+        if (this.validate_field()) {
+            this.setState({ isLoading: true });
+            const userIdnewww = await AsyncStorage.getItem('id')
+            const { First_name, Last_name, Email,Password, Phone, Company_Name, Occupation, Education, Expertise } = this.state;
+            var params = {
+                'userFile': '',
+                'first_name': First_name,
+                'last_name': Last_name,
+                'email': Email,
+                'contact_no': Phone,
+                'company_name': Company_Name,
+                'occupation': Occupation,
+                'education_qualification': Education,
+                'expertise_field': Expertise,
+                'user_id': userIdnewww,
+                'password': Password,
+                'list_by': 'end_user',
+                'description': '',
+                'linkdin': '',
+                'facebook': '',
+            };
+            console.log('params', params)
+            var formData = new FormData();
+
+            for (var k in params) {
+                formData.append(k, params[k]);
+            }
+
+            fetch('http://grcgreentip.com/api/v1/users/admin_insert_user', {
+                method: 'POST',
+                headers: {
+                    'authorisation': this.authorisationToken
+                },
+                body: formData,
+            }).then((response) => response.json())
+
+                .then((responseJson) => {
+                    console.log(responseJson)
+                    if (responseJson.status === true) {
+                        Alert.alert(responseJson.message);
+                        { this.setState({ isVisible: false }) }
+
+                        this.setState({
+                            isLoading: false,
+                        });
+
+                        this.props.navigation.navigate('EndUser');
+
+
+                    } else if (responseJson.status === false) {
+                        this.setState({
+                            isLoading: false,
+                        });
+                        Alert.alert('Error', responseJson.message);
+
+                    }
+                })
+                .catch(error => {
+                    this.setState({ isLoading: false });
+                    console.log(error);
+                })
+        }
+
+
+    }
+
+    render() {
+
+        if (this.state.isLoading) {
+            return (
+                <View style={stylesIndi.container}>
+                    <ActivityIndicator
+                        visible={this.state.isLoading}
+                        size="large"
+                        color='#0ea457'
+                        style={stylesIndi.activityIndicator} />
+                </View>
+            );
+        }
+        return (
+            <View style={{ flex: 1, flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
+                
+                <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+
+                    <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+                    <View style={{ flex: 1, flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
+
+                        <View style={{ flexDirection: 'row', padding: 10, alignItems: 'center', justifyContent: 'center' }}>
+                            <Image source={require('../imgs/userIcon.png')}
+                                style={{
+                                    borderRadius: 150 / 2, marginLeft: 10
+                                }} />
+
+
+                        </View>
+
+
+                        <View style={{ margin: 5 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'First name'}
+                                onChangeText={First_name => this.setState({ First_name })}
+
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Last name'}
+                                onChangeText={Last_name => this.setState({ Last_name })}
+
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Email'}
+                                keyboardType={'email-address'}
+                                onChangeText={Email => this.setState({ Email })}
+
+                            ></TextInput>
+
+                        </View>
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+
+                                placeholder={'Password'}
+                                onChangeText={Password => this.setState({ Password })}
+                                secureTextEntry={true}
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+
+                                placeholder={'Phone'}
+                                keyboardType={'numeric'}
+                                maxLength={10}
+                                onChangeText={Phone => this.setState({ Phone })}
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Company name'}
+                                onChangeText={Company_Name => this.setState({ Company_Name })}
+
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Occupation'}
+                                onChangeText={Occupation => this.setState({ Occupation })}
+
+
+                            ></TextInput>
+
+                        </View>
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Education Qualification'}
+                                onChangeText={Education => this.setState({ Education })}
+
+
+
+
+                            ></TextInput>
+                        </View>
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Area of Expertise fields'}
+                                onChangeText={Expertise => this.setState({ Expertise })}
+
+                            ></TextInput>
+
+                        </View>
+
+
+
+
+
+
+                    </View>
+
+
+
+                </ScrollView>
+
+                <TouchableOpacity
+                    onPress={() => this.Add_User()}
+                    style={{
+                        width: '100%',
+                        height: 50,
+                        backgroundColor: '#0ea457',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        position: 'absolute',
+                        bottom: 0
+                    }}
+                >
+
+                    <Text style={{ color: 'white', fontSize: 20 }}>Add User</Text>
+                </TouchableOpacity>
+
+            </View>
+
+        )
+    }
+}
+
+
+const stylesIndi = StyleSheet.create({
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 70
+    },
+    activityIndicator: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 80
+    }
+})
+
+
+const stylesSpinner = StyleSheet.create({
+    spinnerTextStyle: {
+        color: '#F5F5F5'
+    },
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#F5FCFF'
+    },
+    welcome: {
+        fontSize: 20,
+        textAlign: 'center',
+        margin: 10
+    },
+    instructions: {
+        textAlign: 'center',
+        color: '#333333',
+        marginBottom: 5
+    }
+});
+
+
+const stylesssss = StyleSheet.create({
+    container: {
+
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+    },
+    inputContainer: {
+        borderBottomColor: '#F5FCFF',
+        borderRadius: 3,
+        borderBottomWidth: 1,
+        width: '90%',
+        height: 45,
+        marginBottom: 20,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    inputs: {
+        height: 45,
+        marginLeft: 16,
+        borderBottomColor: '#FFFFFF',
+        flex: 1,
+        textAlign: 'left'
+    },
+    input: {
+        margin: 5,
+        height: 100,
+        borderColor: '#F4F4F4',
+        borderWidth: 1,
+        marginBottom: 10,
+        textAlignVertical: 'top',
+    },
+    inputIcon: {
+        width: 30,
+        height: 30,
+        marginLeft: 15,
+        justifyContent: 'center'
+    },
+    buttonContainer: {
+        height: 55,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        borderRadius: 3,
+    },
+    signupButton: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+    },
+    loginButton: {
+        backgroundColor: "#0ea457",
+        justifyContent: 'center',
+        width: '100%'
+    },
+    signUpText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+
+    },
+    circle: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,   //half radius will make it cirlce,
+        backgroundColor: 'red'
+    },
+    headline: {
+        textAlign: 'center', // <-- the magic
+        fontWeight: 'bold',
+        fontSize: 18,
+        marginTop: 0,
+        width: 200,
+        backgroundColor: 'yellow',
+    },
+    loginText: {
+        color: 'white',
+        fontSize: 18,
+
+
+    }
+});
+
+const styless = StyleSheet.create({
+    MainContainer: {
+        alignItems: 'center',
+        margin: 5,
+        paddingTop: (Platform.OS === 'ios') ? 20 : 0
+    }
+});
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+
+    },
+    sideMenuIcon:
+    {
+
+        marginRight: 10,
+        marginLeft: 20
+
+    },
+    menuText: {
+
+        fontSize: 16,
+        color: '#444',
+        marginLeft: 5,
+
+
+    },
+    inputContainer: {
+        borderBottomColor: '#F5FCFF',
+        borderRadius: 3,
+        borderBottomWidth: 1,
+        width: '90%',
+        height: 45,
+        marginBottom: 20,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    inputs: {
+        height: 45,
+        marginLeft: 16,
+        borderBottomColor: '#FFFFFF',
+        flex: 1,
+    },
+    inputIcon: {
+        width: 30,
+        height: 30,
+        marginLeft: 15,
+        justifyContent: 'center'
+    },
+
+    buttonContainer: {
+        height: 45,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 10,
+        width: '80%',
+        marginLeft: 40,
+        borderRadius: 3,
+    },
+    signupButton: {
+        backgroundColor: "#00AD39",
+        marginTop: 30,
+        justifyContent: 'center',
+    },
+    signUpText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+    }
+});

@@ -1,0 +1,436 @@
+import React, { Component } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TextInput,
+    Button,
+    TouchableOpacity,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    Icon,
+    tintColor,
+    ScrollView,
+    StatusBar,
+    FlatList,
+    ActivityIndicator,
+    Platform,
+    checked,
+    checkedEmail
+} from 'react-native';
+import { Checkbox } from 'react-native-paper';
+
+export default class BulkEmail extends Component {
+
+    static navigationOptions = {
+
+
+        title: 'Bulk Email',
+        headerStyle: {
+            backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+
+        headerTitleStyle: {
+            fontSize: 20,
+        },
+    };
+
+
+    constructor(props) {
+        super(props);
+        //setting default state
+
+    }
+    state = {
+        checked: false,
+        termsAccepted: false,
+        checkedEmail: false,
+
+
+
+    };
+
+
+
+    render() {
+        const { checked } = this.state;
+        const { checkedEmail } = this.state;
+
+        return (
+            <ScrollView>
+            <View style={{ flex: 1, backgroundColor: 'white' }}>
+
+                <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+
+                <View>
+                    <Text style={{ backgroundColor: '#F4F4F4', padding: 10, paddingLeft: 25, fontSize: 18 }}>Send to</Text>
+                </View>
+
+                <View style={{ flexDirection: 'column' }}>
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 20 }}>
+
+                        <Checkbox
+
+
+                        />
+                        <Text style={{ fontSize: 12 }}> Experts</Text>
+
+                        <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'center', flex: 1 }}>
+                            <Checkbox
+
+                            />
+                            <Text style={{ fontSize: 12 }}>Users</Text>
+
+                        </View>
+                    </View>
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 20 }}>
+
+                        <Checkbox
+                            status={checked ? 'checked' : 'unchecked'}
+                            onPress={() => { this.setState({ checked: !checked }); }}
+                        />
+                        <Text style={{ fontSize: 12 }}> Industrial Category</Text>
+
+
+                        <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'center', flex: 1, marginRight: 20 }}>
+                            <Checkbox
+                                status={checkedEmail ? 'checked' : 'unchecked'}
+                                onPress={() => { this.setState({ checkedEmail: !checkedEmail }); }}
+
+                            />
+                            <Text style={{ fontSize: 12 }}>Only Email id</Text>
+
+                        </View>
+
+
+
+                    </View>
+
+                    {
+
+                        this.state.checkedEmail ?
+                            <View>
+
+
+                                <View style={{
+                                    flexDirection: 'row', borderRadius: 1,
+                                    borderStyle: 'dashed',
+                                    borderWidth: 1,
+                                    borderColor: '#62D5A8',
+                                    marginTop: 20,
+                                    alignItems: 'center',
+                                    marginLeft: 20, marginRight: 20
+
+                                }}>
+
+                                    <Text style={{ fontSize: 15, textAlign: 'center', padding: 15 }}>Add email address </Text>
+
+
+                                    <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', padding: 8 }}>
+                                        <Image source={require('../imgs/upload_docc.png')} style={{}} />
+                                    </View>
+
+                                </View>
+
+                                <Text style={{ fontSize: 12, color:'#CFCFCF',alignContent:'flex-start' ,marginLeft: 20, marginRight: 20,marginTop: 5}}>Add multiple email address </Text>
+                            </View>
+
+
+                            : null
+
+
+                    }
+
+
+
+                    {
+
+                        this.state.checked ?
+                            <View>
+
+
+                                <View style={{
+                                    flexDirection: 'row', borderRadius: 1,
+                                    borderStyle: 'dashed',
+                                    borderWidth: 1,
+                                    borderColor: '#62D5A8',
+                                    marginTop: 20,
+                                    alignItems: 'center',
+                                    marginLeft: 20, marginRight: 20
+
+                                }}>
+
+                                    <Text style={{ fontSize: 15, textAlign: 'center', padding: 20 }}>Add multiple Industrial Category </Text>
+
+
+                                    <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', padding: 12 }}>
+                                        <Image source={require('../imgs/upload_docc.png')} style={{}} />
+                                    </View>
+
+                                </View>
+                            </View>
+
+
+                            : null
+
+
+                    }
+
+
+                    <TextInput
+                        style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 20, marginRight: 20, marginTop: 30 }}
+                        // Adding hint in TextInput using Placeholder option.
+                        placeholder="Subject"
+                        // Making the Under line Transparent.
+                        underlineColorAndroid="transparent"
+                        placeholderTextColor="#000"
+                        paddingLeft={10}
+                        fontSize={15}
+
+
+
+                    />
+
+                    <TextInput
+                        style={{
+                            height: "32%", width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 20, marginRight: 20, marginTop: 20, textAlignVertical: 'top', color: '#000',
+                        }}
+                        // Adding hint in TextInput using Placeholder option.
+                        placeholder="Enter message here..."
+                        // Making the Under line Transparent.
+                        underlineColorAndroid="transparent"
+                        placeholderTextColor="#000"
+                        paddingLeft={10}
+                        fontSize={15}
+
+
+
+
+                    />
+
+                    <View>
+                        <Text style={{ backgroundColor: '#F4F4F4', padding: 10, paddingLeft: 25, fontSize: 18, marginTop: 20 }}>Upload file</Text>
+                    </View>
+
+
+
+                    <View style={{
+                        flexDirection: 'row', borderRadius: 1,
+                        borderStyle: 'dashed',
+                        borderWidth: 1,
+                        borderColor: '#62D5A8',
+                        marginTop: 20,
+                        alignItems: 'center',
+                        marginLeft: 20, marginRight: 20
+
+                    }}>
+
+                        <Text style={{ fontSize: 15, textAlign: 'center', padding: 20 }}>File name </Text>
+
+
+                        <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', padding: 12 }}>
+                            <Image source={require('../imgs/upload_docc.png')} style={{}} />
+                        </View>
+
+                    </View>
+
+                </View>
+
+                <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+                        <TouchableOpacity
+                            style={{
+                                width: '100%', height: 55, backgroundColor: '#0ea457',
+                                alignItems: 'center', justifyContent: 'center'
+                            }}
+                        >
+                            <Text style={{ color: 'white', fontSize: 20 }}>Send</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
+            </View>
+
+            </ScrollView>
+
+        )
+
+
+    }
+
+
+
+}
+
+
+
+const stylessssss = StyleSheet.create({
+
+    container: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FFFFFF',
+        marginTop: 10
+    },
+
+    SectionStyle: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        borderWidth: .5,
+        borderColor: '#000',
+        height: 50,
+        borderRadius: 5,
+        marginLeft: 10,
+        marginRight: 10,
+        marginTop: 10,
+        margin: 5
+    },
+
+    ImageStyle: {
+        padding: 10,
+        margin: 5,
+        height: 25,
+        width: 25,
+        marginRight: 5,
+        resizeMode: 'stretch',
+        alignItems: 'center'
+    },
+
+});
+
+
+const styles = StyleSheet.create({
+    viewStyle: {
+        justifyContent: 'center',
+        flex: 1,
+        padding: 10,
+        backgroundColor: '#FFFFFF'
+    },
+    textStyle: {
+        padding: 10,
+    },
+    ImageStyle: {
+        padding: 5,
+        margin: 5,
+        height: 18,
+        marginLeft: 12,
+        width: 18,
+        resizeMode: 'stretch',
+        alignItems: 'flex-start'
+    },
+    searchIcon: {
+        padding: 10,
+    },
+    textInputStyle: {
+        height: 50,
+        borderWidth: 1,
+        paddingLeft: 10,
+        borderColor: '#C2C2C2',
+        backgroundColor: '#ffffff',
+    },
+});
+
+const styless = StyleSheet.create(
+    {
+        MainContainer:
+        {
+
+            alignItems: 'center',
+            margin: 5,
+            paddingTop: (Platform.OS === 'ios') ? 20 : 0
+        }
+
+    });
+
+
+
+
+const stylesssss = StyleSheet.create({
+    container: {
+
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+    },
+    inputContainer: {
+        borderBottomColor: '#F5FCFF',
+        borderRadius: 3,
+        borderBottomWidth: 1,
+        width: '90%',
+        height: 45,
+        marginBottom: 20,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    inputs: {
+        height: 45,
+        marginLeft: 16,
+        borderBottomColor: '#FFFFFF',
+        flex: 1,
+        textAlign: 'left'
+    },
+    input: {
+        margin: 5,
+        height: 100,
+        borderColor: '#F4F4F4',
+        borderWidth: 1,
+        marginBottom: 10,
+        textAlignVertical: 'top',
+    },
+    inputIcon: {
+        width: 30,
+        height: 30,
+        marginLeft: 15,
+        justifyContent: 'center'
+    },
+    buttonContainer: {
+        height: 55,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        borderRadius: 3,
+    },
+    signupButton: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+    },
+    loginButton: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+    },
+    signUpText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+
+    },
+    circle: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,   //half radius will make it cirlce,
+        backgroundColor: 'red'
+    },
+    headline: {
+        textAlign: 'center', // <-- the magic
+        fontWeight: 'bold',
+        fontSize: 18,
+        marginTop: 0,
+        width: 200,
+        backgroundColor: 'yellow',
+    },
+    loginText: {
+        color: 'white',
+        fontSize: 18,
+
+
+    }
+});

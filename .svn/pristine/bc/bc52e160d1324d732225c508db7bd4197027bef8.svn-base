@@ -1,0 +1,51 @@
+import React, { Component } from 'react';
+import { Platform, StyleSheet, View, Text, Image, TouchableOpacity, Alert, StatusBar } from 'react-native';
+import AsyncStorage from '@react-native-community/async-storage';
+import SplashScreen from 'react-native-splash-screen';
+
+export default class Myapp extends Component {
+    static navigationOptions = {
+        header: null,
+    };
+
+    constructor() {
+        super();
+        this.state = {
+            isVisible: true,
+        }
+    }
+    _retrieveData1 = async () => {
+        try {
+            const namemenu = await AsyncStorage.getItem('role_type');
+            if (namemenu != null) {
+                this.props.navigation.push("Dashboard");
+                console.log('hello', namemenu)
+            } else {
+                this.props.navigation.push("Login");
+                console.log('huy')
+            }
+            //alert(namemenu);
+        } catch (e) {
+            // alert('Failed to load name.')
+        }
+    };
+
+
+    componentDidMount() {
+        this._retrieveData1();
+
+        setTimeout(function(){
+            SplashScreen.hide();
+        }, 1000);
+    }
+
+    render() {
+        return (
+            // <ScrollView>
+
+            <View >
+
+            </View>
+        )
+    }
+}

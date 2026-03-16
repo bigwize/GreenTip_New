@@ -1,0 +1,363 @@
+import React, { Component } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TextInput,
+    Button,
+    TouchableOpacity,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    Icon,
+    StatusBar,
+    ScrollView,
+    tintColor,
+    BackHandler,
+    FlatList, ActivityIndicator
+} from 'react-native';
+// import {
+//     Menu,
+//     MenuProvider,
+//     MenuOptions,
+//     MenuOption,
+//     MenuTrigger,
+//   } from 'react-native-popup-menu';
+import Spinner from 'react-native-loading-spinner-overlay';
+import {TextInputLayout} from 'rn-textinputlayout';
+
+
+
+export default class FAQ extends Component {
+
+
+    static navigationOptions = {
+        title: 'Contact Us',
+        headerStyle: {
+            backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+
+        headerTitleStyle: {
+            fontSize: 20,
+
+        },
+
+    };
+
+
+
+    constructor(props) {
+        super(props);
+        this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+        this.state = {
+            spinner: false,
+            first_name: '',
+            email: '',
+            mobile: '',
+            message_user: ''
+        };
+
+
+    }
+
+    componentWillMount() {
+        BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+
+    }
+
+    validate_field=()=>{
+        const {first_name,email, message_user,mobile}  = this.state ;
+        const reg = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+    
+        if(first_name== ""){
+            alert("Enter Valid First Name")
+            return false
+        }
+        else if(reg.test(email)===false){
+            alert("Enter Valid Email Address")
+            return false
+          }
+          else if(mobile == ""){
+            alert("Enter Mobile Number")
+            return false
+          }
+        
+        else if(message_user == ""){
+             alert("Enter Valid Message")
+             return false
+        }
+        return true
+      }
+    
+
+    Contact_Us_Call = () => {
+        if(this.validate_field()){
+            this.setState({ spinner: true });
+
+        const {first_name,email, message_user,mobile}  = this.state ;
+        console.log('mobile',mobile)
+
+        var params = {
+            'name': first_name,
+            'email': email,
+            'message': message_user,
+            'phone': mobile,
+            
+      
+          };
+          console.log('params', params)
+          var formData = new FormData();
+      
+          for (var k in params) {
+            formData.append(k, params[k]);
+          }
+
+        fetch('http://grcgreentip.com/api/v1/common/contact_us', {
+            method: 'POST',
+      headers: {
+        'authorisation': this.authorisationToken
+      },
+      body: formData,
+        }).then((response) => response.json())
+
+            .then((responseJson) => {
+                console.log(responseJson)
+                if (responseJson.status === true) {
+
+                    this.setState({
+                        spinner: false,
+                    });
+
+
+                    Alert.alert(responseJson.message);
+
+                } else if (responseJson.status === false) {
+                    this.setState({
+                        spinner: false,
+                    });
+                    Alert.alert('Error', responseJson.message);
+
+                }
+            })
+            .catch(error => {
+                this.setState({ spinner: false });
+                console.log(error);
+            })
+        }
+    }
+
+    componentWillUnmount() {
+        BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    handleBackButtonClick() {
+        console.log("hello_props", this.props);
+        this.props.navigation.goBack(null);
+        // BackHandler.exitApp();
+        return true;
+    }
+
+
+
+
+
+
+    render() {
+        if (this.state.spinner) {
+            return (
+              <View style={stylesIndi.container}>
+                <Spinner
+        visible={this.state.spinner}
+        textContent={'Loading...'}
+        textStyle={stylesSpinner.spinnerTextStyle}
+      />
+              </View>
+            );
+          }
+
+        return (
+
+            <View style={{ backgroundColor: 'white', flex: 1 ,padding:12 }} >
+
+                <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+                <Text style={{fontSize:20,color:'#00AD39' }}>Contact Us</Text>
+
+
+                <View style={{ flexDirection: 'row',marginTop:20}}>
+
+                    <View style={{}}>
+                        <Image source={require('../imgs/location_map.png')} style={{}} />
+                    </View>
+
+                    <Text style={{ marginLeft: 12,fontSize:16 }}>F-374 & 375, Sector–63, NOIDA–201 301 ,India</Text>
+
+                </View>
+
+
+                <View style={{ flexDirection: 'row',marginTop:20}}>
+
+                    <View style={{}}>
+                        <Image source={require('../imgs/mobile_icon.png')} style={{}} />
+                    </View>
+
+                    <Text style={{ marginLeft: 12 ,fontSize:16}}>0120-4044630, 4044660, 4323120</Text>
+
+                </View>
+                <View style={{ flexDirection: 'row',marginTop:20}}>
+
+                    <View style={{}}>
+                        <Image source={require('../imgs/mail_icon.png')} style={{}} />
+                    </View>
+
+                    <Text style={{ marginLeft: 12 ,fontSize:16}}>contact@greentip.com</Text>
+
+                </View>
+
+                <Text style={{fontSize:20,color:'#00AD39',marginTop:20 }}>Send us a message</Text>
+
+                <TextInput
+        style={{height: 45, borderColor: '#C8C8C8', borderWidth: 1,marginTop:20}}
+        placeholder="Enter Your First Name"
+        placeholderTextColor="#000"
+        underlineColorAndroid="transparent"
+        paddingLeft={10}
+        fontSize={15}
+        onChangeText={first_name => this.setState({first_name})}        
+
+       
+      />
+
+<TextInput
+        style={{height: 45, borderColor: '#C8C8C8', borderWidth: 1,marginTop:20}}
+        placeholder="Enter Email Address"
+        placeholderTextColor="#000"
+        underlineColorAndroid="transparent"
+        paddingLeft={10}
+        fontSize={15}
+        keyboardType='email-address'
+        onChangeText={email => this.setState({email})}
+       
+      />
+
+<TextInput
+        style={{height: 45, borderColor: '#C8C8C8', borderWidth: 1,marginTop:20}}
+        placeholder="Enter Mobile Number"
+        placeholderTextColor="#000"
+        underlineColorAndroid="transparent"
+        paddingLeft={10}
+        fontSize={15}
+        maxLength={10}
+        keyboardType='numeric'
+        onChangeText={mobile => this.setState({mobile})}
+      />
+
+<TextInput
+        style={{height: "25%", borderColor: '#C8C8C8', borderWidth: 1,marginTop:20,textAlignVertical: 'top'}}
+        placeholder="Enter Message"
+        placeholderTextColor="#000"
+        underlineColorAndroid="transparent"
+        paddingLeft={10}
+        fontSize={15}
+        onChangeText={message_user => this.setState({message_user})}
+      />
+
+
+<TouchableHighlight style={[styles.buttonContainer, styles.signupButton]} onPress={this.Contact_Us_Call} >
+              <Text style={styles.signUpText}>SUBMIT</Text>
+            </TouchableHighlight>
+
+            </View>
+        );
+    }
+
+}
+
+
+const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      
+    },
+    inputContainer: {
+      borderBottomColor: '#F5FCFF',
+      borderRadius:3,
+      borderBottomWidth: 1,
+      width:'90%',
+      height:45,
+      marginBottom:20,
+      flexDirection: 'row',
+      alignItems:'center'
+    },
+    inputs:{
+      height:45,
+      marginLeft:16,
+      borderBottomColor: '#FFFFFF',
+      flex:1,
+    },
+    inputIcon:{
+      width:30,
+      height:30,
+      marginLeft:15,
+      justifyContent: 'center'
+    },
+    buttonContainer: {
+      height:45,
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      //marginBottom:5,
+      borderRadius:3,
+    },
+    signupButton: {
+      backgroundColor: "#00AD39",
+      marginTop:30,
+      justifyContent: 'center',
+    },
+    signUpText: {
+      color: 'white',
+      fontSize:16,
+      fontWeight:'bold',
+    }
+  });
+
+const stylesIndi = StyleSheet.create({
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 70
+    },
+    activityIndicator: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 80
+    }
+})
+
+const stylesSpinner = StyleSheet.create({
+    spinnerTextStyle: {
+        color: '#F5F5F5'
+    },
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#F5FCFF'
+    },
+    welcome: {
+        fontSize: 20,
+        textAlign: 'center',
+        margin: 10
+    },
+    instructions: {
+        textAlign: 'center',
+        color: '#333333',
+        marginBottom: 5
+    }
+});
+

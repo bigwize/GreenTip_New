@@ -1,0 +1,345 @@
+import React from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TextInput,
+    Button,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    TouchableOpacity,
+    ActivityIndicator,
+    ScrollView
+} from 'react-native';
+import Modal from 'react-native-modal';
+
+export default class RespondAnswer extends React.Component {
+    static navigationOptions = (navigation) => ({
+        title: 'Respond',
+        headerStyle: {
+            backgroundColor: '#00AB52',
+        },
+        headerTitleStyle: {
+            color: '#fff'
+        },
+        headerTintColor: '#fff',
+        headerTitleAlign: 'center',
+        headerRight: () =>
+            <View style={{ flexDirection: 'row' }}>
+                <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', bottom: 15 }}>
+                    <Image source={require('../imgs/inbox_icon.png')} style={{ marginRight: 10 }} />
+                </View>
+                <View style={{ position: 'absolute', right: 10, bottom: 20, alignSelf: 'flex-end', borderRadius: 15, backgroundColor: 'red', width: 18, height: 18 }}>
+                    <Text style={{ color: '#FFFFFF', fontSize: 12, textAlign: 'center', fontWeight: 'bold' }}> 25 </Text>
+                </View>
+            </View>
+        ,
+    });
+    
+    state = {
+        isVisible: false, //state of modal default false
+        isModalVisible: false,
+        question: ''
+    }
+    constructor(props){
+        super(props);
+    }
+
+    toggleModal = () => {
+        this.setState({ isModalVisible: !this.state.isModalVisible });
+    };
+
+    render() {
+        return (
+            <View style={{ flex: 1 }}>
+                <View style={{ flex: 0, backgroundColor: '#FFFFFF' }}>
+                    <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', marginBottom: 2 }}>
+                        <Image source={{ uri: this.props.navigation.state.params.imgpath + this.props.navigation.state.params.adminData.user_image }} style={{ width: 60, height: 60, borderRadius: 150 / 2, marginTop: 10, marginLeft: 5 }} />
+                        <View style={{ flex: 1, height: '100%' }}>
+                            <Text style={{ marginTop: 10, padding: 5, fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5 }}>{this.props.navigation.state.params.adminData.question}</Text>
+                            <Text style={{ color: 'white', fontSize: 14, color: '#ACABAB', marginLeft: 10 }}> Category:{this.props.navigation.state.params.adminData.category_name} </Text>
+                            <Text style={{ color: 'white', paddingTop: 5, paddingBottom: 5, fontSize: 14, color: '#ACABAB', marginLeft: 10 }}> Ask: {this.props.navigation.state.params.adminData.asked_date} </Text>
+                        </View>
+                    </View>
+                    <TouchableHighlight style={[styles.buttonContainer, styles.loginButton]}>
+                        <Text style={styles.loginText}>Re-asign to expert</Text>
+                    </TouchableHighlight>
+
+                    <View>
+                        <Text style={{ backgroundColor: '#f4f4f4', padding: 8, paddingLeft: 10, fontSize: 18 }}>Answer</Text>
+                    </View>
+
+                    <View style={{ flex: 0, marginBottom: 4, backgroundColor: '#FFFFFF', borderBottomWidth: 2, borderBottomColor: '#eee' }}>
+                        <TouchableOpacity onPress={this.toggleModal}>
+                            <View style={{ flexDirection: 'row' }}>
+                                <Image source={require('../imgs/userImg.png')} style={{ width: 50, height: 50, borderRadius: 150 / 2, marginTop: 10, marginLeft: 5 }} />
+                                <View style={{ flex: 1, height: '100%' }}>
+                                    <Text style={{ color: 'white', padding: 5, paddingBottom: 0, fontSize: 16, color: '#3C3C3C', marginLeft: 9, marginTop: 10, fontWeight: 'bold' }}>Expert Rashami</Text>
+                                    <Text style={{ color: 'white', fontSize: 12, color: '#ACABAB', marginLeft: 10 }}> 1 day ago </Text>
+                                </View>
+                                <Image source={require('../imgs/forwardArr.png')} style={{ borderRadius: 150 / 2, marginTop: 50, marginRight: 5 }} />
+                            </View>
+                            <Text numberOfLines={2} style={{ color: 'white', marginBottom: 4, paddingTop: 0, paddingBottom: 5, fontSize: 14, color: '#ACABAB', marginLeft: 10, width: '90%', textAlign: 'justify' }}>The point of using Loren Ipsum  is that it  has a more-or-less normal distribution yfuygikujhfytfygh oilkjhf4d5r6tyuij kbvgfdrtyuiljknbvgd rt6t7y8uioljk,bmnvfdrtyiuljk</Text>
+                        </TouchableOpacity>
+                    </View>
+                    <View style={{ flex: 0, marginBottom: 0, backgroundColor: '#FFFFFF', borderBottomWidth: 2, borderBottomColor: '#eee' }}>
+                        <TouchableOpacity>
+                            <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', marginBottom: 2 }}>
+                                <Image source={require('../imgs/userImg.png')} style={{ width: 50, height: 50, borderRadius: 150 / 2, marginTop: 10, marginLeft: 5 }} />
+                                <View style={{ flex: 1, height: '100%' }}>
+                                    <Text style={{ color: 'white', padding: 5, paddingBottom: 0, fontSize: 16, color: '#3C3C3C', marginLeft: 9, marginTop: 10, fontWeight: 'bold' }}>Expert Rashami</Text>
+                                    <Text style={{ color: 'white', fontSize: 12, color: '#ACABAB', marginLeft: 10 }}> 1 day ago </Text>
+                                </View>
+                                <Image source={require('../imgs/forwardArr.png')} style={{ borderRadius: 150 / 2, marginTop: 50, marginRight: 5 }} />
+                            </View>
+                            <Text numberOfLines={2} style={{ color: 'white', paddingTop: 0, paddingBottom: 5, fontSize: 14, color: '#ACABAB', marginLeft: 10, width: '90%', textAlign: 'justify' }}>The point of using Loren Ipsum  is that it  has a more-or-less normal distribution yfuygikujhfytfygh oilkjhf4d5r6tyuij kbvgfdrtyuiljknbvgd rt6t7y8uioljk,bmnvfdrtyiuljk</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
+                <View style={styles.container}>
+                    <View style={{ flex: 0, height: '100%', justifyContent: 'flex-start', alignItems: 'flex-start', flexDirection: 'column' }}>
+                        <Modal style={{ margin: 0 }} isVisible={this.state.isModalVisible}>
+                            <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+                                <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', marginBottom: 2 }}>
+                                    <Image source={require('../imgs/userImg.png')} style={{ width: 60, height: 60, borderRadius: 150 / 2, marginTop: 10, marginLeft: 5 }} />
+                                    <View style={{ flex: 1, height: '100%' }}>
+                                        <Text style={{ color: 'white', padding: 5, marginTop: 10, fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5 }}>I see him last night can be understood as "I saw him last night"? </Text>
+                                        <Text style={{ color: 'white', fontSize: 12, color: '#ACABAB', marginLeft: 10 }}> Category:Violation </Text>
+                                        <Text style={{ color: 'white', paddingTop: 5, paddingBottom: 5, fontSize: 12, color: '#ACABAB', marginLeft: 10 }}> Ask: 02.04.2020 05:25 PM </Text>
+                                    </View>
+                                    <TouchableOpacity onPress={this.toggleModal}>
+                                        <Image source={require('../imgs/close.png')} style={{ borderRadius: 150 / 2, marginTop: 8, marginRight: 8, alignSelf: 'flex-end' }} />
+                                    </TouchableOpacity>
+                                </View>
+                                <View>
+                                    <Text style={{ backgroundColor: '#f4f4f4', padding: 8, paddingLeft: 10, fontSize: 18 }}>Answer</Text>
+                                </View>
+                                <View style={{ flex: 0, marginBottom: 4, backgroundColor: '#FFFFFF' }}>
+                                    <View style={{ flexDirection: 'row' }}>
+                                        <Image source={require('../imgs/userImg.png')} style={{ width: 50, height: 50, borderRadius: 150 / 2, marginTop: 10, marginLeft: 5 }} />
+                                        <View style={{ flex: 1, height: '100%' }}>
+                                            <Text style={{ color: 'white', padding: 5, paddingBottom: 0, fontSize: 16, color: '#3C3C3C', marginLeft: 9, marginTop: 10, fontWeight: 'bold' }}>Expert Rashami</Text>
+                                            <Text style={{ color: 'white', fontSize: 12, color: '#ACABAB', marginLeft: 10 }}> 1 day ago </Text>
+                                        </View>
+                                    </View>
+                                    <View style={{ height: '75%' }} >
+                                        <ScrollView>
+                                            <Text style={{ color: 'white', marginBottom: 4, paddingTop: 15, alignSelf: 'stretch', paddingBottom: 5, fontSize: 18, color: '#ACABAB', marginLeft: 10, width: '90%', textAlign: 'justify' }}>The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like). There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form, by injected humour, or randomised words which don't look even slightly believable. If you are going to use a passage of Lorem Ipsum, you need to be sure there isn't anything embarrassing hidden in the middle of text.</Text>
+                                        </ScrollView>
+                                    </View>
+                                    {/* <View style={styles_footer.mainviewStyle}>
+                                        <View style={styles_footer.footer}>
+                                            <TouchableHighlight style={styles_footer.bottomButtons}>
+                                                <Text style={styles_footer.footerText}>Re-assign to expert</Text>
+                                            </TouchableHighlight>
+                                            <TouchableHighlight style={styles_footer.bottomButt}>
+                                                <Text style={styles_footer.footerText}>Publish</Text>
+                                            </TouchableHighlight>
+                                        </View>
+                                    </View> */}
+                                </View>
+                                
+
+                            </View>
+                        </Modal>
+                    </View>
+                </View>
+            </View>
+        );
+    }
+}
+
+
+var styles_footer = StyleSheet.create({
+    mainviewStyle: {
+        flex: 1,
+        flexDirection: 'column',
+    },
+    footer: {
+        position: 'absolute',
+        flex: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        flexDirection: 'row',
+        height: 100,
+        alignItems: 'baseline',
+        
+    },
+    bottomButtons: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f0ad4e',
+        padding: 20,
+        flex: 1,
+    },
+    bottomButt: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
+        backgroundColor: '#00AD55',
+        flex: 1,
+    },
+    footerText: {
+        color: 'white',
+        fontWeight: 'bold',
+        alignItems: 'center',
+        fontSize: 16,
+    },
+    textStyle: {
+        alignSelf: 'center',
+        color: 'orange'
+    },
+    scrollViewStyle: {
+        borderWidth: 2,
+        borderColor: 'blue'
+    }
+});
+
+
+const styless = StyleSheet.create(
+    {
+        MainContainer:
+        {
+
+            alignItems: 'center',
+            margin: 5,
+            paddingTop: (Platform.OS === 'ios') ? 20 : 0
+        }
+
+    });
+
+const styles = StyleSheet.create({
+    container: {
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+    },
+    container1: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        justifyContent: 'space-evenly',
+    },
+    buttonContainer: {
+        flex: 0,
+        width: '50%'
+    },
+    circle: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,   //half radius will make it cirlce,
+        backgroundColor: 'red'
+    },
+    headline: {
+        textAlign: 'center', // <-- the magic
+        fontWeight: 'bold',
+        fontSize: 18,
+        marginTop: 0,
+        width: 200,
+        backgroundColor: 'yellow',
+    },
+    buttonContainer: {
+        height: 40,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '40%',
+        marginLeft: '22%',
+        borderRadius: 3,
+    },
+    loginButton: {
+        backgroundColor: "#f0ad4e",
+        marginTop: 10,
+        marginBottom: 20,
+        justifyContent: 'center',
+    },
+    loginText: {
+        color: 'white',
+        fontSize: 14,
+        fontWeight: 'bold',
+    }
+});
+
+const stylesssss = StyleSheet.create({
+    container: {
+
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+    },
+    inputContainer: {
+        borderBottomColor: '#F5FCFF',
+        borderRadius: 3,
+        borderBottomWidth: 1,
+        width: '90%',
+        height: 45,
+        marginBottom: 20,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    inputs: {
+        height: 45,
+        marginLeft: 16,
+        borderBottomColor: '#FFFFFF',
+        flex: 1,
+        textAlign: 'left'
+    },
+    input: {
+        margin: 5,
+        height: 100,
+        borderColor: '#F4F4F4',
+        borderWidth: 1,
+        marginBottom: 10,
+        textAlignVertical: 'top',
+    },
+    inputIcon: {
+        width: 30,
+        height: 30,
+        marginLeft: 15,
+        justifyContent: 'center'
+    },
+    buttonContainer: {
+        height: 55,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '40%',
+        borderRadius: 3,
+    },
+    signupButton: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+    },
+    loginButton: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+    },
+    signUpText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+
+    },
+    circle: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,   //half radius will make it cirlce,
+        backgroundColor: 'red'
+    },
+    headline: {
+        textAlign: 'center', // <-- the magic
+        fontWeight: 'bold',
+        fontSize: 18,
+        marginTop: 0,
+        width: 200,
+        backgroundColor: 'yellow',
+    },
+    loginText: {
+        color: 'white',
+        fontSize: 18,
+
+
+    }
+});

@@ -1,0 +1,567 @@
+import React, { Component } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TextInput,
+    Button,
+    TouchableOpacity,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    Icon,
+    StatusBar,
+    ScrollView,
+    tintColor,
+    BackHandler,
+    FlatList, ActivityIndicator
+} from 'react-native';
+import styles from './styles'
+// import {
+//     Menu,
+//     MenuProvider,
+//     MenuOptions,
+//     MenuOption,
+//     MenuTrigger,
+//   } from 'react-native-popup-menu';
+import { Popover, PopoverContainer } from 'react-native-simple-popover';
+import Modal from 'react-native-modal';
+import { createAppContainer } from 'react-navigation';
+import { createStackNavigator } from 'react-navigation-stack';
+import AsyncStorage from '@react-native-community/async-storage';
+import { NavigationEvents } from "react-navigation";
+import Spinner from 'react-native-loading-spinner-overlay';
+import RadioGroup from 'react-native-radio-buttons-group';
+import { Checkbox } from 'react-native-paper';
+export default class EndUser extends Component {
+    static navigationOptions = ({ navigation }) => {
+        const { params = {} } = navigation.state;
+        return {
+            title: 'User Management',
+            headerStyle: {
+                backgroundColor: '#0ea457',
+            },
+            headerTintColor: '#FFFFFF',
+            headerTitleAlign: 'center',
+
+            headerTitleStyle: {
+                fontSize: 20,
+
+            },
+            headerRight: (
+                <View style={styles.container_header}>
+                    <TouchableOpacity onPress={() => params.sendemail()} style={styles.container_header_email_icon}>
+
+                        <View>
+                            <Image source={require('../../imgs/email_icon.png')} style={{ marginRight: 40 }} />
+                        </View>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity onPress={() => params.handleSave()} style={styles.container_header_email_icon}>
+                        <View  >
+                            <Image source={require('../../imgs/filter_icon.png')} />
+                        </View>
+                    </TouchableOpacity>
+                </View>
+            )
+        }
+    }
+
+    constructor(props) {
+        super(props);
+        this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+        this.state = {
+            isVisible: false, //state of modal default false
+            isPopoverVisible: 0,
+            popoverPlacement: 'left',
+            isModalVisible: false,
+            isLoading: true,
+            spinner: true,
+            imgPath: '',
+            query_item: '',
+            enduser_i: '',
+            id: '',
+            DiscardReason: '',
+            checkedExpert: false,
+            Checked_id: '',
+
+            data: [
+                {
+                    label: 'Approved',
+                    color: '#00A852',
+                    size: 22
+
+                },
+                {
+                    label: 'Blocked',
+                    value: "I'm",
+                    color: '#00A852',
+                    size: 22
+                },
+                {
+                    label: 'Pending',
+                    color: '#00A852',
+                    size: 22
+                },
+
+            ],
+
+        }
+
+    }
+
+    onPress = data => this.setState({ data });
+
+
+    componentDidMount() {
+        this.props.navigation.setParams({ handleSave: this._saveDetails.bind(this) });
+        this.props.navigation.setParams({ sendemail: this._Send_Email_.bind(this) });
+
+    }
+
+    componentWillMount() {
+        BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+        this.EndUser_Data();
+
+    }
+
+    componentWillUnmount() {
+        BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    handleBackButtonClick() {
+        console.log("hello_props", this.props);
+        this.props.navigation.goBack(null);
+        // BackHandler.exitApp();
+        return true;
+    }
+
+
+
+    showPopover = (val) => {
+        if (this.state.isPopoverVisible == val) {
+            this.setState({ isPopoverVisible: 0 });
+        } else {
+            this.setState({ isPopoverVisible: val });
+        }
+        console.log(val);
+    }
+
+
+    _saveDetails() {
+        this.setState({ isModalVisible: true })
+    }
+
+    _Send_Email_ = async () => {
+        if (this.state.checkedExpert == false) {
+            alert("Please select at least one checkbox")
+        }
+        else {
+            this.setState({ isLoading: true });
+            const userIdnewww = await AsyncStorage.getItem('id')
+            var params = {
+                'user_id': userIdnewww,
+                'purpose_hidden': '4',
+                'csv_ids_hidden': this.state.Checked_id,
+            };
+            console.log('params', params)
+            var formData = new FormData();
+
+            for (var k in params) {
+                formData.append(k, params[k]);
+            }
+
+            fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/manage_end_users', {
+                method: 'POST',
+                headers: {
+                    'authorisation': this.authorisationToken
+                },
+                body: formData,
+            }).then((response) => response.json())
+
+                .then((responseJson) => {
+                    console.log(responseJson)
+                    if (responseJson.status === true) {
+                        const type = responseJson.data;
+
+                        this.setState(
+                            {
+                                isLoading: false,
+
+                            },
+                            function () {
+                                // this.arrayholder = type.queries;
+                            }
+                        );
+
+
+                        Alert.alert(responseJson.message);
+
+                    } else if (responseJson.status === false) {
+                        Alert.alert('Error', responseJson.message);
+                        this.setState({ isLoading: false });
+                    }
+                })
+                .catch(error => {
+                    this.setState({ isLoading: false });
+                    console.log(error);
+                })
+        }
+    }
+
+
+    EndUser_Data = async () => {
+        const userIdnewww = await AsyncStorage.getItem('id')
+
+        var params = {
+            'user_id': userIdnewww,
+            'start': '1',
+            'per_page': '10',
+            'list_by': 'end_user'
+        };
+        console.log('params', params)
+        var formData = new FormData();
+
+        for (var k in params) {
+            formData.append(k, params[k]);
+        }
+        fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/admin_users', {
+            method: 'POST',
+            headers: {
+                'authorisation': this.authorisationToken
+            },
+            body: formData,
+        }).then((response) => response.json())
+
+            .then((responseJson) => {
+                console.log(responseJson)
+                if (responseJson.status === true) {
+                    const type = responseJson.data;
+
+                    this.setState(
+                        {
+                            isLoading: false,
+                            dataSource: type.end_user_list,
+                            //  imgPath: type.imagepath
+                            //   total_inbox:type.total
+                        },
+                        function () {
+                            // this.arrayholder = type.queries;
+                        }
+                    );
+
+
+                    //Alert.alert(responseJson.message);
+
+                } else if (responseJson.status === false) {
+                    Alert.alert('Error', responseJson.message);
+                    this.setState({ isLoading: false });
+                }
+            })
+            .catch(error => {
+                this.setState({ isLoading: false });
+                console.log(error);
+            })
+
+    }
+
+    Delete_User = async (roleUserID) => {
+        Alert.alert(
+            'Are you sure to perform this action ?',
+            '',
+            [
+                {
+                    text: 'Cancel',
+                    onPress: () => console.log('Cancel Pressed'),
+                    style: 'cancel',
+                },
+                { text: 'OK', onPress: () => this.onDeleteBTN(roleUserID) },
+            ]
+        );
+    }
+    onDeleteBTN = async (roleUserID) => {
+        const userIdnewww = await AsyncStorage.getItem('id')
+
+        var params = {
+            'user_id': userIdnewww,
+            'roleUserID': roleUserID,
+        };
+        console.log('params', params)
+        var formData = new FormData();
+
+        for (var k in params) {
+            formData.append(k, params[k]);
+        }
+
+        fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/admin_delete_user', {
+            method: 'POST',
+            headers: {
+                'authorisation': this.authorisationToken
+            },
+            body: formData,
+        }).then((response) => response.json())
+
+            .then((responseJson) => {
+                console.log(responseJson)
+                if (responseJson.status === true) {
+                    const type = responseJson.data;
+                    Alert.alert(responseJson.message);
+                    this.setState(
+                        {
+                            isLoading: false,
+                        },
+                        function () {
+                            // this.arrayholder = type.queries;
+                        }
+                    );
+                    this.EndUser_Data();
+                } else if (responseJson.status === false) {
+                    Alert.alert('Error', responseJson.message);
+                    this.setState({ isLoading: false });
+                }
+            })
+            .catch(error => {
+                this.setState({ isLoading: false });
+                console.log(error);
+            })
+
+    }
+
+    render() {
+        let selectedButton = this.state.data.find(e => e.selected == true);
+        selectedButton = selectedButton ? selectedButton.value : this.state.data[0].label;
+        const { checkedExpert } = this.state;
+
+        if (this.state.isLoading) {
+            return (
+                <View style={styles.containerIndi}>
+                    <ActivityIndicator
+                        visible={this.state.isLoading}
+                        size="large"
+                        color='#0ea457'
+                        style={styles.activityIndicator} />
+                </View>
+            );
+        }
+        return (
+
+            <View style={{ flex: 1, backgroundColor: 'white' }}>
+                <NavigationEvents
+                    onDidFocus={this.EndUser_Data}
+                    onWillFocus={() => this.setState({ isLoading: false })}
+                />
+                <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+                <View style={styles.container}>
+                    <View style={styles.container_child}>
+                        <Modal transparent={true}
+                            animationType={"fade"}
+                            isVisible={this.state.isModalVisible}>
+                            <View style={styles.model}>
+                                <View style={styles.model_child}>
+                                    <Text style={styles.model_text}>Filter Your Results</Text>
+
+                                </View>
+                                <TouchableOpacity onPress={() => {
+                                    this.setState({ isModalVisible: false })
+                                }}>
+                                    <Image source={require('.././../imgs/close.png')}
+                                        style={styles.model_close} />
+                                </TouchableOpacity >
+                            </View>
+                            <View
+                                style={styles.model_Vi}
+                            />
+                            <View style={{ backgroundColor: '#FFFFFF' }}>
+                                <Text style={styles.model_name}>Name</Text>
+
+                                <TextInput style={styles.input}
+                                    underlineColorAndroid="transparent"
+                                    placeholder="Enter user name"
+                                    autoCapitalize="none"
+                                    paddingLeft={10}
+                                    onChangeText={(DiscardReason) => this.setState({ DiscardReason })}
+                                />
+                            </View>
+
+                            <View style={{ backgroundColor: '#FFFFFF' }}>
+                                <Text style={styles.model_name}>Email Address</Text>
+
+                                <TextInput style={styles.input}
+                                    underlineColorAndroid="transparent"
+                                    placeholder="Enter email address"
+                                    autoCapitalize="none"
+                                    paddingLeft={10}
+                                    onChangeText={(DiscardReason) => this.setState({ DiscardReason })}
+                                />
+
+                            </View>
+
+
+                            <View style={{ backgroundColor: '#FFFFFF' }}>
+                                <Text style={styles.model_name}>Status</Text>
+                            </View>
+
+                            <View style={{
+                                backgroundColor: '#FFFFFF',
+                                justifyContent: 'flex-start',
+                                alignItems: 'flex-start'
+                            }}>
+
+                                <View style={styles.model_Radio_Group}>
+                                    <RadioGroup radioButtons={this.state.data} onPress={this.onPress} flexDirection='row' color='red' />
+                                </View>
+                            </View>
+
+                            <View style={{
+                                flexDirection: 'row',
+                            }}>
+
+
+                                <TouchableHighlight style={styles.model_Reset}
+                                >
+                                    <Text style={styles.model_text}>Reset</Text>
+                                </TouchableHighlight>
+
+                                <TouchableHighlight style={styles.model_Search}
+                                >
+                                    <Text style={styles.model_text}>Search</Text>
+                                </TouchableHighlight>
+
+                            </View>
+
+                        </Modal>
+                    </View>
+
+                </View>
+
+                <View style={{ flex: 1 }}>
+
+                    <FlatList
+                        data={this.state.dataSource}
+                        keyExtractor={(item) => item.id}
+                        ItemSeparatorComponent={() => <View
+                            style={styles.FlatList}
+                        />}
+                        extraData={this.state}
+                        renderItem={({ item }) => (
+                            <PopoverContainer >
+                                <View style={{ flex: 1 }}>
+                                    <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+                                    <TouchableOpacity onPress={() => this.props.navigation.navigate('Profile', { 'ProfileTagEndUser': 'ProfileTagEndUser', 'name': item.name, 'email': item.email, 'contact_no': item.contact_no, 'company_name': item.company_name, 'education_qualification': item.education_qualification, 'expertise_field': item.expertise_field, 'occupation': item.occupation, 'status': item.status, 'created_on': item.created_on })}>
+
+                                        <View style={styles.PopoverView}>
+                                            <View style={styles.PopoverChild}>
+                                                <View style={styles.PopoverCheckbox}>
+                                                    <Checkbox status={checkedExpert === item.id ? 'checked' : 'unchecked'} onPress={() => { this.setState({ checkedExpert: item.id, Checked_id: item.id }); }} />
+                                                </View>
+                                                <Image source={{ uri: 'http://grcgreentip.com/assets/uploads/users/72a65ac0c962328c5589de14a72b8b4e.jpg' }}
+                                                    style={styles.PopoverImage} />
+                                                <View style={styles.List_View}>
+                                                    <Text style={styles.List_name}> {item.name} </Text>
+                                                    <View style={styles.List_View_Child}>
+                                                        <Text style={styles.List_email}> {item.email}</Text>
+                                                        <View style={styles.Right_Arrow}>
+                                                            <Image source={require('../../imgs/right.png')} style={{ marginRight: 10 }} />
+                                                        </View>
+                                                        <Text>
+                                                        </Text>
+                                                    </View>
+
+                                                    <View style={styles.List_Status_View}>
+                                                        {item.status == 2 ? <Text style={styles.status}> Status:</Text> : item.status == 1 ? <Text style={styles.status}> Status:</Text> : item.status == 0 ? <Text style={styles.status}> Status:</Text> : null}
+                                                        {item.status == 2 ? <Text style={styles.status_block}>Block</Text> : item.status == 1 ? <Text style={styles.status_active}>Active</Text> : item.status == 0 ? <Text style={styles.status_pending}>Pending</Text> : null}
+                                                        <Text>
+                                                        </Text>
+                                                    </View>
+                                                </View>
+
+
+
+                                                <View style={styles.container}>
+
+                                                    <Popover placement={this.state.popoverPlacement} arrowWidth={12}
+                                                        arrowHeight={12} arrowColor="#0ea457" isVisible={this.state.isPopoverVisible === item.id} component={() => (
+                                                            <View style={styles.pop_view} >
+
+                                                                <TouchableOpacity onPress={() => this.props.navigation.navigate('EditProfile', { 'ProfileTagEndUser': 'ProfileTagEndUser', 'name': item.name, 'email': item.email,'image':item.image, 'contact_no': item.contact_no, 'company_name': item.company_name, 'education_qualification': item.education_qualification, 'expertise_field': item.expertise_field, 'occupation': item.occupation, 'status': item.status, 'created_on': item.created_on,'password':item.password,'linkdin':item.linkdin,'facebook':item.facebook,'description':item.description, 'id': item.id })}>
+
+                                                                    <View style={styles.pop_view_child}>
+                                                                        <Image source={require('../../imgs/edit_white_icon.png')} style={{ marginRight: 15 }} />
+
+                                                                        <Text style={styles.edit_tv}>Edit</Text>
+                                                                        <Text>
+                                                                        </Text>
+                                                                    </View>
+                                                                </TouchableOpacity>
+
+                                                                <TouchableOpacity onPress={() => {
+                                                                    this.Delete_User(item.id);
+                                                                }}
+                                                                >
+                                                                    <View style={styles.delete_icon}>
+                                                                        <Image source={require('../../imgs/delete_white_icon.png')} style={{ marginRight: 15, tintColor: '#0ea457' }} />
+
+                                                                        <Text style={styles.delete_tv}>Delete</Text>
+                                                                        <Text>
+                                                                        </Text>
+                                                                    </View>
+
+                                                                </TouchableOpacity>
+
+
+
+                                                            </View>
+                                                        )}>
+                                                        <TouchableOpacity onPress={() => this.showPopover(item.id)}>
+                                                            <Image source={require('../../imgs/dott.png')} style={styles.dott_icon} />
+                                                        </TouchableOpacity>
+                                                    </Popover>
+
+
+                                                </View>
+
+                                            </View>
+
+                                        </View>
+                                    </TouchableOpacity>
+
+                                </View>
+                            </PopoverContainer>
+
+                        )}
+
+
+                    />
+
+                </View>
+
+
+
+                <TouchableOpacity
+                    activeOpacity={0.7}
+                    style={styles.TouchableOpacityStyle}
+                    onPress={() => this.props.navigation.navigate('AddEndUser')}
+                >
+                    <Image
+                        source={{
+                            uri: 'https://i.stack.imgur.com/bowrw.png',
+                        }}
+                        style={styles.FloatingButtonStyle}
+                    />
+                </TouchableOpacity>
+            </View>
+
+
+        )
+
+    }
+}
+
+
+
+
+
+
+

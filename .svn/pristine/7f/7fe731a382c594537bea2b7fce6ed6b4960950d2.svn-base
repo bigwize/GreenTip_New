@@ -1,0 +1,58 @@
+import React from 'react';  
+import {createAppContainer} from 'react-navigation';  
+import { createStackNavigator } from 'react-navigation-stack'
+import { createDrawerNavigator } from 'react-navigation-drawer';
+
+import Login from './pages/login';
+import ForgotPassword from './pages/forgotPassword';
+import Dashboard from './pages/Dashboard';
+import Signup from './pages/Signup';
+import DrawerMenu from './pages/DrawerMenu';
+import NewQuery from './pages/NewQuery';
+import AdminRespondQuery from './pages/adminRespondQuery';
+import RespondAnswer from './pages/respondAnswerQuery'; 
+import AssignExpert from './pages/AssignExpert';
+import BulkEmail from './pages/BulkEmail';
+import Splash from './pages/Splash';
+import AdminResponded from './pages/AdminResponded';
+import AboutUS from './pages/aboutUs';
+import ChangePassword from './pages/changePassword';
+import Profile from './pages/profile';
+
+const AppNavigation = createStackNavigator({
+  Login: { screen: Login },
+  SignUp: { screen: Signup },
+  ForgotPassword: { screen: ForgotPassword},
+  Dashboard: { screen: Dashboard },
+  NewQuery : { screen: NewQuery },
+  AdminRespondQuery: { screen: AdminRespondQuery},
+  RespondAnswer: { screen: RespondAnswer },
+  AssignExpert: { screen: AssignExpert },
+  BulkEmail: { screen: BulkEmail },
+  Splash: { screen: Splash},
+  AdminResponded: { screen: AdminResponded },
+  AboutUS: { screen: AboutUS },
+  ChangePassword: { screen: ChangePassword },
+  Profile: { screen: Profile }
+},
+{
+  initialRouteName: 'Splash',
+  contentComponent: DrawerMenu
+});
+
+const DrawerNavigation = createDrawerNavigator(
+  {
+    Login: { screen: AppNavigation }
+  },
+  {
+    initialRouteName: "Login",
+    drawerBackgroundColor: "green",
+    contentOptions: {
+      activeTintColor: "red"
+    },
+    contentComponent: DrawerMenu
+  }
+); 
+export default createAppContainer(DrawerNavigation);  
+
+

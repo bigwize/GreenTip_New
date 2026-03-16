@@ -1,0 +1,279 @@
+import React from 'react';
+import { StyleSheet, Text, View, Image, TouchableHighlight } from 'react-native';
+import AsyncStorage from '@react-native-community/async-storage';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import Collapsible from 'react-native-collapsible';
+
+export default class Drawermenu extends React.Component {
+  constructor(props) {
+
+    super(props);
+
+    // console.log('huy',this.props);
+    this.state = {
+      sideMenu: '',
+      collapsed: true,
+      userName: '',
+      userImg: '',
+      image: '',
+      total_inbox:''
+
+    }
+  }
+
+  toggleExpanded = () => {
+    //Toggling the state of single Collapsible
+    this.setState({ collapsed: !this.state.collapsed });
+  };
+
+  componentWillMount= async () => {
+    //  setInterval(() => this.setState({ time: Date.now()}), 1000)
+    this._retrieveData()
+    setInterval(this._retrieveData, 1000);
+
+    
+  }
+
+  _removeData = async () => {
+    try {
+      await AsyncStorage.removeItem('role_type');
+      this.props.navigation.navigate('Login');
+    } catch (error) {
+      // Error retrieving data
+      console.log(error.message);
+    }
+  };
+
+  _retrieveData = async () => {
+    try {
+      const namemenu = await AsyncStorage.getItem('role_type')
+      const userName = await AsyncStorage.getItem('userName');
+      const userImg = await AsyncStorage.getItem('userImg');
+      const image = await AsyncStorage.getItem('image')
+      const total_inbox = await AsyncStorage.getItem('total_inbox')
+
+      //console.log("menuimage",image)
+      if (total_inbox !== null) {
+        this.setState({total_inbox })
+        console.log('count',total_inbox)
+
+
+      }
+
+      this.setState({userName: userName});
+      this.setState({userImg: userImg});
+      this.setState({ sideMenu: namemenu });
+
+
+    } catch (e) {
+      // alert('Failed to load name.')
+    }
+  };
+
+  defaultMenu() {
+    return (
+      <View style={styles.container}>
+        <Image source={require('../imgs/logo.png')} style={{ marginLeft: 20, marginTop: 15, marginRight: 10 }}/>
+        <View style={{ width: '100%', marginTop: 15 }}>
+          <View style={{ width: '100%', marginTop: 15 }}>
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('AboutUS')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+                <Image source={require('../imgs/aboutus.png')} style={styles.sideMenuIcon} />
+                <Text style={styles.menuText}  > About Us </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}} />
+            
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('KnowledgeCenter')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+                <Image source={require('../imgs/knowledge-center.png')} style={styles.sideMenuIcon} />
+                <Text style={styles.menuText}> Knowledge Center </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}} />
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('FAQ')}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+              <Image source={require('../imgs/faq.png')} style={styles.sideMenuIcon} />
+              <Text style={styles.menuText} > FAQs </Text>
+            </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}} />
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('ContactUs')}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+              <Image source={require('../imgs/contactus.png')} style={styles.sideMenuIcon} />
+              <Text style={styles.menuText} > Contact Us </Text>
+            </View>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    )
+  }
+
+  renderMenu() {
+    //console.log("huy",this.state.image)
+
+    return (
+      <View style={styles.container}>
+        <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 10, marginLeft: 10}}>
+          <Image source={{uri: 'http://grcgreentip.com/assets/uploads/users/77c7b611d0155b0defa0dfcb0f3284ed.jpg'}} style={{width: 70, height: 70, borderRadius: 150 / 2, marginTop: 5, alignItems: 'center'}}/>
+          <View style={{ flexDirection: 'column' }}>
+            <Text style={{ color: 'black', fontSize: 20, fontWeight: '500', marginTop: 8, marginLeft: 15 }}>{this.state.userName}</Text>
+            <Text style={{ color: '#E77173', fontSize: 14, marginTop: 5, marginLeft: 15 }} onPress={() => this._removeData()}> Logout </Text>
+          </View>
+        </View>
+
+        <View style={{ width: '100%' }}>
+          <View style={{ width: '100%', marginTop: 15 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+              <Image source={require('../imgs/inbox.png')} style={styles.sideMenuIcon}/>
+              <Text style={styles.menuText}>Inbox</Text>
+              <View style={{position:'absolute',right:30,alignSelf:'flex-end', borderRadius:15,backgroundColor:'red', width:18, height:18}}>
+                <Text style={{color:'#FFFFFF',fontSize:12,textAlign:'center',fontWeight: 'bold'}}> {this.state.total_inbox} </Text>
+              </View>
+            </View>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}}/>
+
+            <TouchableHighlight underlayColor="#ffffff00" onPress={() => this.toggleExpanded()}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, margin: 5 }}>
+                <Image source={require('../imgs/user-management.png')} style={styles.sideMenuIcon} />
+                <Text style={{fontSize: 16,color: '#444',marginLeft: 5,fontWeight:'600'}}>User Management </Text>
+                {/* <Image source={require('../imgs/down_arrow.png')} style={{width: 20, marginTop: 5, marginLeft: 28}}/> */}
+              </View>
+            </TouchableHighlight>
+            {/*Code for Single Collapsible Start*/}
+            {/*Content of Single Collapsible*/}
+            {/* <Collapsible collapsed={this.state.collapsed} align="center"> */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12, margin: 5,marginLeft: 35 }}>
+                <Image source={require('../imgs/expert-management.png')} style={{marginRight: 10,marginLeft: 24,width:20,height:20}} />
+                <Text style={{fontSize: 13,color: '#555',marginLeft: 1}}>  Expert Management </Text>
+              </View>
+              <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'56%',marginLeft: '35%'}}/>
+              <TouchableOpacity onPress={() => this.props.navigation.navigate('EndUser')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12, margin: 5,marginLeft: 35 }}>
+                <Image source={require('../imgs/enduser-management.png')} style={{marginRight: 10,marginLeft: 24,width:20,height:20}} />
+                <Text style={{fontSize: 13,color: '#555',marginLeft: 1}}>  End User Management </Text>
+              </View>
+              </TouchableOpacity>
+
+            {/* </Collapsible> */}
+            {/*Code for Single Collapsible Ends*/}
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}}/>
+            
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('Profile')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+                <Image source={require('../imgs/profile.png')} style={styles.sideMenuIcon} />
+                <Text style={styles.menuText}  > Profile </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}}/>
+
+            <TouchableOpacity  onPress={() => this.props.navigation.navigate('BulkEmail')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+                <Image source={require('../imgs/bulk-mail.png')} style={styles.sideMenuIcon} />
+                <Text style={styles.menuText}> Bulk Email </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}}/>
+
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('ChangePassword')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+                <Image source={require('../imgs/change-password.png')} style={styles.sideMenuIcon} />
+                <Text style={styles.menuText} >Change Password </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}}/>
+            
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('AboutUS')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+                <Image source={require('../imgs/aboutus.png')} style={styles.sideMenuIcon} />
+                <Text style={styles.menuText} >About Us </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}}/>
+
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('KnowledgeCenter')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+                <Image source={require('../imgs/knowledge-center.png')} style={styles.sideMenuIcon} />
+                <Text style={styles.menuText}>Knowledge Center </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}}/>
+
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('FAQ')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+                <Image source={require('../imgs/faq.png')} style={styles.sideMenuIcon} />
+                <Text style={styles.menuText}>FAQs </Text>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{borderBottomColor: '#F3F3F3',marginTop: 5,borderBottomWidth: 1.5,width:'70%',marginLeft: 60}}/>
+           
+            <TouchableOpacity onPress={() => this.props.navigation.navigate('ContactUs')}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 15, margin: 5 }}>
+              <Image source={require('../imgs/contactus.png')} style={styles.sideMenuIcon} />
+              <Text style={styles.menuText} >Contact Us </Text>
+            </View>
+            </TouchableOpacity>
+
+          </View>
+        </View>
+      </View>
+    );
+  }
+  render() {
+    const { navigate } = this.props.navigation;
+    var th = this;
+    return (
+      <View style={styles.container}>
+        {(this.state.sideMenu != null) ? this.renderMenu() : this.defaultMenu()}
+      </View>
+    );
+  }
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+
+  },
+  sideMenuIcon:
+  {
+
+    marginRight: 10,
+    marginLeft: 20
+
+  },
+  menuText: {
+
+    fontSize: 16,
+    color: '#444',
+    marginLeft: 5,
+
+
+  },
+  header: {
+    backgroundColor: '#F5FCFF',
+    padding: 10,
+  },
+  headerText: {
+    textAlign: 'center',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  content: {
+    padding: 20,
+    backgroundColor: '#fff',
+  },
+});

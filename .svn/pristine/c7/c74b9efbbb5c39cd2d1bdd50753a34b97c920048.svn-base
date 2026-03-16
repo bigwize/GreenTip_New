@@ -1,0 +1,391 @@
+import React, { Component } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  TouchableOpacity,
+  TouchableHighlight,
+  Image,
+  ImageBackground,
+  Alert,
+  Icon,
+  tintColor,
+  ScrollView,
+  StatusBar,
+  FlatList,
+  ActivityIndicator,
+  Platform
+} from 'react-native';
+import { SearchBar } from 'react-native-elements';
+export default class AssignExpert extends Component {
+
+  static navigationOptions = {
+
+
+    title: 'Assign to expert',
+    headerStyle: {
+      backgroundColor: '#0ea457',
+    },
+    headerTintColor: '#FFFFFF',
+    headerTitleAlign: 'center',
+
+    headerTitleStyle: {
+      fontSize: 20,
+    },
+  };
+
+  constructor(props) {
+    super(props);
+    //setting default state
+    this.state = { isLoading: true, search: '' };
+    this.arrayholder = [];
+  }
+  state = {
+    total_inbox: '',
+    isVisible: false, //state of modal default false
+    isPopoverVisible: false,
+    popoverPlacement: 'bottom',
+    isModalVisible: false,
+
+
+  }
+
+
+  componentDidMount() {
+    return fetch('https://jsonplaceholder.typicode.com/posts')
+      .then(response => response.json())
+      .then(responseJson => {
+        this.setState(
+          {
+            isLoading: false,
+            dataSource: responseJson,
+          },
+          function () {
+            this.arrayholder = responseJson;
+          }
+        );
+      })
+      .catch(error => {
+        console.error(error);
+      });
+  }
+  search = text => {
+    console.log(text);
+  };
+  clear = () => {
+    this.search.clear();
+  };
+  SearchFilterFunction(text) {
+    //passing the inserted text in textinput
+    const newData = this.arrayholder.filter(function (item) {
+      //applying filter for the inserted text in search bar
+      const itemData = item.title ? item.title.toUpperCase() : ''.toUpperCase();
+      const textData = text.toUpperCase();
+      return itemData.indexOf(textData) > -1;
+    });
+    this.setState({
+      //setting the filtered newData on datasource
+      //After setting the data it will automatically re-render the view
+      dataSource: newData,
+      search: text,
+    });
+  }
+  ListViewItemSeparator = () => {
+    //Item sparator view
+    return (
+      <View
+        style={{
+          height: 0.3,
+          width: '100%',
+          backgroundColor: '#080808',
+        }}
+      />
+    );
+  };
+
+  render() {
+
+
+    return (
+
+      <View style={{ flex: 1 }}>
+
+        <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+
+        <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', padding: 10 }}>
+
+          <Image source={require('../imgs/userImg.png')}
+            style={{
+              width: 60, height: 60, borderRadius: 150 / 2, marginLeft: 5
+            }} />
+
+
+          <View style={{ flex: 1, flexDirection: 'column', height: '100%' }}>
+
+
+
+            <Text style={{ color: 'white', padding: 5, fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5 }}>I see him last night can be understood as "I saw him last night"? </Text>
+
+
+          </View>
+
+
+        </View>
+
+        <View>
+          <Text style={{ backgroundColor: '#f4f4f4', paddingTop: 5, paddingLeft: 10, fontSize: 16 }}>Search expert</Text>
+        </View>
+
+
+
+
+
+        <View style={stylessssss.container}>
+
+          <View style={stylessssss.SectionStyle}>
+
+
+
+          <Image
+              source={require('../imgs/search.png')}
+              style={stylessssss.ImageStyle}
+
+
+            />
+            <TextInput
+              style={{ flex: 1, marginLeft: 10 }}
+              onChangeText={text => this.SearchFilterFunction(text)}
+              value={this.state.search}
+              onClear={text => this.SearchFilterFunction('')}
+              underlineColorAndroid="transparent"
+              placeholder={'Violtion'}
+            />
+
+          
+
+          </View>
+
+        </View>
+
+        <View style={styles.viewStyle}>
+          <FlatList
+            data={this.state.dataSource}
+            ItemSeparatorComponent={this.ListViewItemSeparator}
+            //Item Separator View
+            renderItem={({ item }) => (
+              // Single Comes here which will be repeatative for the FlatListItems
+
+              <View style={{ flex: 1, flexDirection: 'row', padding: 10 }}>
+
+                <Image source={require('../imgs/userImg.png')}
+                  style={{
+                    width: 50, height: 50, borderRadius: 150 / 2, marginTop: 10, marginLeft: 5
+                  }} />
+
+                <View style={{ flex: 1, flexDirection: 'column' }}>
+
+
+
+                  <Text style={{ color: 'white', padding: 5, fontSize: 15, color: '#3C3C3C', marginLeft: 10 }}>{item.title}</Text>
+
+                  <Text style={{ color: 'white', paddingTop: 5, paddingBottom: 5, fontSize: 15, color: '#ACABAB', marginLeft: 10 }}> mukeshk@triazinesoft.com</Text>
+
+                </View>
+
+
+              </View>
+
+
+
+
+            )}
+
+            enableEmptySections={true}
+            style={{ marginTop: 10 }}
+            keyExtractor={(item, index) => index.toString()}
+          />
+
+          <TouchableHighlight style={[stylesssss.buttonContainer, stylesssss.loginButton]}
+          //  onPress={()=>this.props.navigation.navigate('NewQuery')}
+          >
+            <Text style={stylesssss.loginText}>Assign</Text>
+          </TouchableHighlight>
+        </View>
+
+      </View>
+
+
+
+    )
+
+
+  }
+
+
+
+}
+
+
+
+const stylessssss = StyleSheet.create({
+
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    marginTop: 10
+  },
+
+  SectionStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderColor: '#000',
+    height: 50,
+    borderBottomWidth: .5,
+    borderColor: '#000',
+  },
+
+  ImageStyle: {
+    padding: 10,
+    margin: 5,
+    height: 25,
+    width: 25,
+    marginRight: 5,
+    resizeMode: 'stretch',
+    alignItems: 'center'
+  },
+
+});
+
+
+const styles = StyleSheet.create({
+  viewStyle: {
+    justifyContent: 'center',
+    flex: 1,
+    backgroundColor: '#FFFFFF'
+  },
+  textStyle: {
+    padding: 10,
+  },
+  ImageStyle: {
+    padding: 5,
+    margin: 5,
+    height: 18,
+    marginLeft: 12,
+    width: 18,
+    resizeMode: 'stretch',
+    alignItems: 'flex-start'
+  },
+  searchIcon: {
+    padding: 10,
+  },
+  textInputStyle: {
+    height: 50,
+    borderWidth: 1,
+    paddingLeft: 10,
+    borderColor: '#C2C2C2',
+    backgroundColor: '#ffffff',
+  },
+});
+
+const styless = StyleSheet.create(
+  {
+    MainContainer:
+    {
+
+      alignItems: 'center',
+      margin: 5,
+      paddingTop: (Platform.OS === 'ios') ? 20 : 0
+    }
+
+  });
+
+
+
+
+const stylesssss = StyleSheet.create({
+  container: {
+
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  inputContainer: {
+    borderBottomColor: '#F5FCFF',
+    borderRadius: 3,
+    borderBottomWidth: 1,
+    width: '90%',
+    height: 45,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  inputs: {
+    height: 45,
+    marginLeft: 16,
+    borderBottomColor: '#FFFFFF',
+    flex: 1,
+    textAlign: 'left'
+  },
+  input: {
+    margin: 5,
+    height: 100,
+    borderColor: '#F4F4F4',
+    borderWidth: 1,
+    marginBottom: 10,
+    textAlignVertical: 'top',
+  },
+  inputIcon: {
+    width: 30,
+    height: 30,
+    marginLeft: 15,
+    justifyContent: 'center'
+  },
+  buttonContainer: {
+    height: 55,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    borderRadius: 3,
+  },
+  signupButton: {
+    backgroundColor: "#00AD39",
+    justifyContent: 'center',
+  },
+  loginButton: {
+    backgroundColor: "#0ea457",
+    justifyContent: 'center',
+    width: '100%'
+  },
+  signUpText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+
+  },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,   //half radius will make it cirlce,
+    backgroundColor: 'red'
+  },
+  headline: {
+    textAlign: 'center', // <-- the magic
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginTop: 0,
+    width: 200,
+    backgroundColor: 'yellow',
+  },
+  loginText: {
+    color: 'white',
+    fontSize: 18,
+
+
+  }
+});

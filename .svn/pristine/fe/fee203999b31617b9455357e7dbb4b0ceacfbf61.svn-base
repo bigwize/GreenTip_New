@@ -1,0 +1,1084 @@
+import React, { Component } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+  TextInput,
+  Button,
+  TouchableOpacity,
+  TouchableHighlight,
+  Image,
+  ImageBackground,
+  Alert,
+  StatusBar,
+  Modal,
+  SafeAreaView,
+  ActivityIndicator
+} from 'react-native';
+import AsyncStorage from '@react-native-community/async-storage';
+import { DrawerActions } from 'react-navigation-drawer';
+import { BackHandler } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
+//import DocumentPicker from 'react-native-document-picker';
+//const RNFS = require('react-native-fs');
+import Icon from 'react-native-vector-icons/FontAwesome';
+
+
+export default class EditProfile extends Component {
+
+  static navigationOptions = ({ navigation }) => {
+    const { params = {} } = navigation.state;
+    if (params.handleSave === 'ProfileExpert') {
+      return {
+
+        title: 'Edit Expert',
+        headerStyle: {
+          backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+        headerTitleStyle: {
+          fontSize: 20,
+        },
+
+      };
+    } else if (params.ProfileTagEndUser === 'ProfileTagEndUser') {
+      return {
+
+        title: 'Edit End User',
+        headerStyle: {
+          backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+        headerTitleStyle: {
+          fontSize: 20,
+        },
+
+      };
+    }
+    else {
+      return {
+
+        title: 'Edit Profile',
+        headerStyle: {
+          backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+        headerTitleStyle: {
+          fontSize: 20,
+        },
+
+      };
+    }
+
+  };
+
+  constructor(props) {
+    super(props);
+    this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+    this.state = {
+      isLoading: false,
+      name: '',
+      email: '',
+      image: '',
+      contact_no: '',
+      company_name: '',
+      occupation: '',
+      education_qualification: '',
+      expertise_field: '',
+      visible: false,
+      isVisible: false, //state of modal default false  ,
+      mobile: '',
+      email_save: '',
+      companyname: '',
+      Qualification: '',
+      Expertise: '',
+      Occupation: '',
+      ProfileTag: '',
+      ProfileTagEndUser: '',
+      password: '',
+      id: '',
+      role_type: '',
+      linkdin: '',
+      facebook: '',
+      description: '',
+      real_Path_uri: '',
+      real_Path_name: '',
+      real_Path_type: '',
+
+    }
+  }
+
+
+
+  componentWillMount() {
+    BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    const { navigation } = this.props;
+    this.setState({ ProfileTag: navigation.getParam('ProfileTag') })
+    this.setState({ ProfileTagEndUser: navigation.getParam('ProfileTagEndUser') })
+
+    if (navigation.getParam('ProfileTag') === 'ProfileExpert') {
+      this.setState({ mobile: navigation.getParam('contact_no') })
+      this.setState({ email_save: navigation.getParam('email') })
+      this.setState({ companyname: navigation.getParam('company_name') })
+      this.setState({ Qualification: navigation.getParam('education_qualification') })
+      this.setState({ Expertise: navigation.getParam('expertise_field') })
+      this.setState({ Occupation: navigation.getParam('occupation') })
+      this.setState({ id: navigation.getParam('id') })
+      this.setState({ password: navigation.getParam('password') })
+      this.setState({ name: navigation.getParam('name') })
+      this.setState({ linkdin: navigation.getParam('linkdin') })
+      this.setState({ facebook: navigation.getParam('facebook') })
+      this.setState({ description: navigation.getParam('description') })
+      this.setState({ image: navigation.getParam('image') })
+    }
+    else if (navigation.getParam('ProfileTagEndUser') === 'ProfileTagEndUser') {
+
+      this.setState({ mobile: navigation.getParam('contact_no') })
+      this.setState({ email_save: navigation.getParam('email') })
+      this.setState({ companyname: navigation.getParam('company_name') })
+      this.setState({ Qualification: navigation.getParam('education_qualification') })
+      this.setState({ Expertise: navigation.getParam('expertise_field') })
+      this.setState({ Occupation: navigation.getParam('occupation') })
+      this.setState({ id: navigation.getParam('id') })
+      this.setState({ password: navigation.getParam('password') })
+      this.setState({ name: navigation.getParam('name') })
+      this.setState({ image: navigation.getParam('image') })
+
+    }
+    else {
+      this.setState({ mobile: navigation.getParam('mobile') })
+      this.setState({ email_save: navigation.getParam('email_save') })
+      this.setState({ companyname: navigation.getParam('companyname') })
+      this.setState({ Qualification: navigation.getParam('Qualification') })
+      this.setState({ Expertise: navigation.getParam('Expertise') })
+      this.setState({ Occupation: navigation.getParam('Occupation') })
+      this.setState({ image: navigation.getParam('image') })
+      this.setState({ name: navigation.getParam('name') })
+      this.setState({ role_type: navigation.getParam('role_type') })
+
+    }
+
+
+  }
+
+  componentDidMount() {
+
+    if (this.state.ProfileTag === 'ProfileExpert') {
+      this.props.navigation.setParams({ handleSave: this.state.ProfileTag });
+    }
+    else if (this.state.ProfileTagEndUser === 'ProfileTagEndUser') {
+      this.props.navigation.setParams({ ProfileTagEndUser: this.state.ProfileTagEndUser });
+
+    }
+    else {
+
+    }
+
+
+
+  }
+
+  componentWillUnmount() {
+    BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+  }
+
+  handleBackButtonClick() {
+    console.log("hello_props", this.props);
+    this.props.navigation.goBack(null);
+    // BackHandler.exitApp();
+    return true;
+  }
+
+
+
+  validate_field = () => {
+    const { navigation } = this.props;
+    this.setState({ ProfileTag: navigation.getParam('ProfileTag') })
+    this.setState({ ProfileTagEndUser: navigation.getParam('ProfileTagEndUser') })
+
+    if (navigation.getParam('ProfileTag') === 'ProfileExpert') {
+      const { mobile, email_save, password, linkdin, facebook, companyname, Qualification, Expertise, Occupation, description } = this.state;
+
+      const reg = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+      const name_ = /^[a-zA-Z]+$/;
+      if (mobile == "") {
+        alert("Enter Mobile Number")
+        return false
+      }
+      else if (reg.test(email_save) === false) {
+        alert("Enter Valid Email Address")
+        return false
+      }
+      else if (password == "") {
+        alert("Enter Valid Password")
+        return false
+      }
+      else if (linkdin == "") {
+        alert("Enter Valid Linkdin Url")
+        return false
+      }
+      else if (facebook == "") {
+        alert("Enter Valid Facebook Url")
+        return false
+      }
+      else if (companyname == "") {
+        alert("Enter Valid Company Name")
+        return false
+      }
+      else if (Qualification == "") {
+        alert("Enter Valid Qualification")
+        return false
+      }
+      else if (Expertise == "") {
+        alert("Enter Valid Expertise")
+        return false
+      }
+      else if (Occupation == "") {
+        alert("Enter Valid Occupation")
+        return false
+      }
+      else if (description == "") {
+        alert("Enter Valid Description")
+        return false
+      }
+
+      return true
+    }
+
+    else if (navigation.getParam('ProfileTagEndUser') === 'ProfileTagEndUser') {
+
+      const { mobile, email_save, companyname, Qualification, Expertise, Occupation } = this.state;
+
+      const reg = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+      const name_ = /^[a-zA-Z]+$/;
+      if (mobile == "") {
+        alert("Enter Mobile Number")
+        return false
+      }
+      else if (reg.test(email_save) === false) {
+        alert("Enter Valid Email Address")
+        return false
+      }
+      else if (companyname == "") {
+        alert("Enter Valid Company Name")
+        return false
+      }
+      else if (Qualification == "") {
+        alert("Enter Valid Qualification")
+        return false
+      }
+      else if (Expertise == "") {
+        alert("Enter Valid Expertise")
+        return false
+      }
+      else if (Occupation == "") {
+        alert("Enter Valid Occupation")
+        return false
+      }
+
+      return true
+
+    }
+    else {
+
+      const { mobile, email_save, companyname, Qualification, Expertise, Occupation } = this.state;
+
+      const reg = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+      const name_ = /^[a-zA-Z]+$/;
+      if (mobile == "") {
+        alert("Enter Mobile Number")
+        return false
+      }
+      else if (reg.test(email_save) === false) {
+        alert("Enter Valid Email Address")
+        return false
+      }
+      else if (companyname == "") {
+        alert("Enter Valid Company Name")
+        return false
+      }
+      else if (Qualification == "") {
+        alert("Enter Valid Qualification")
+        return false
+      }
+      else if (Expertise == "") {
+        alert("Enter Valid Expertise")
+        return false
+      }
+      else if (Occupation == "") {
+        alert("Enter Valid Occupation")
+        return false
+      }
+
+      return true
+
+    }
+  }
+
+
+  Save_Edit_Expert = async () => {
+    if (this.validate_field()) {
+      this.setState({ isLoading: true });
+      const userIdnewww = await AsyncStorage.getItem('id')
+      const { name, mobile, email_save, password, linkdin, facebook, companyname, Qualification, Expertise, Occupation, id, description, image, real_Path_type, real_Path_name } = this.state;
+      const photo = {
+        uri: image,
+        type: real_Path_type,
+        name: real_Path_name
+      };
+      var params = {
+        'userFile': photo,
+        'first_name': name,
+        'last_name': null,
+        'email': email_save,
+        'contact_no': mobile,
+        'company_name': companyname,
+        'occupation': Occupation,
+        'education_qualification': Qualification,
+        'expertise_field': Expertise,
+        'password': password,
+        'user_id': userIdnewww,
+        'roleUserID': id,
+        'list_by': 'expert_user',
+        'description': description,
+        'linkdin': linkdin,
+        'facebook': facebook,
+      };
+      console.log('params', params)
+      var formData = new FormData();
+
+      for (var k in params) {
+        formData.append(k, params[k]);
+      }
+
+      fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/admin_update_user', {
+        method: 'POST',
+        headers: {
+          'authorisation': this.authorisationToken
+        },
+        body: formData,
+      }).then((response) => response.json())
+
+        .then((responseJson) => {
+          console.log(responseJson)
+          if (responseJson.status === true) {
+            Alert.alert(responseJson.message);
+            { this.setState({ isVisible: false }) }
+
+            this.setState({
+              isLoading: false,
+            });
+
+            this.props.navigation.navigate('ExpertManagement');
+
+
+          } else if (responseJson.status === false) {
+            this.setState({
+              isLoading: false,
+            });
+            Alert.alert('Error', responseJson.message);
+
+          }
+        })
+        .catch(error => {
+          this.setState({ isLoading: false });
+          console.log(error);
+        })
+    }
+
+
+  }
+
+
+  Save_Edit_User = async () => {
+    if (this.validate_field()) {
+      this.setState({ isLoading: true });
+      const userIdnewww = await AsyncStorage.getItem('id')
+      const { name, mobile, email_save, companyname, Qualification, Expertise, Occupation, id, password, image, real_Path_type, real_Path_name } = this.state;
+      const photo = {
+        uri: image,
+        type: real_Path_type,
+        name: real_Path_name
+      };
+      var params = {
+        'userFile': photo,
+        'first_name': name,
+        'last_name': '.',
+        'email': email_save,
+        'contact_no': mobile,
+        'company_name': companyname,
+        'occupation': Occupation,
+        'education_qualification': Qualification,
+        'expertise_field': Expertise,
+        'password': password,
+        'user_id': userIdnewww,
+        'roleUserID': id,
+        'list_by': 'end_user',
+        'description': '',
+        'linkdin': '',
+        'facebook': '',
+      };
+      console.log('params', params)
+      var formData = new FormData();
+
+      for (var k in params) {
+        formData.append(k, params[k]);
+      }
+
+      fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/admin_update_user', {
+        method: 'POST',
+        headers: {
+          'authorisation': this.authorisationToken
+        },
+        body: formData,
+      }).then((response) => response.json())
+
+        .then((responseJson) => {
+          console.log(responseJson)
+          if (responseJson.status === true) {
+            Alert.alert(responseJson.message);
+            { this.setState({ isVisible: false }) }
+
+            this.setState({
+              isLoading: false,
+            });
+
+            this.props.navigation.navigate('EndUser');
+
+
+          } else if (responseJson.status === false) {
+            this.setState({
+              isLoading: false,
+            });
+            Alert.alert('Error', responseJson.message);
+
+          }
+        })
+        .catch(error => {
+          this.setState({ isLoading: false });
+          console.log(error);
+        })
+    }
+
+
+  }
+
+  Save_Profile = async () => {
+    if (this.validate_field()) {
+      this.setState({ isLoading: true });
+      const userIdnewww = await AsyncStorage.getItem('id')
+      const { mobile, email_save, companyname, Qualification, Expertise, Occupation, image, real_Path_type, real_Path_name } = this.state;
+      const photo = {
+        uri: image,
+        type: real_Path_type,
+        name: real_Path_name
+      };
+      console.log('Admin Photo', photo)
+
+      var params = {
+        'name': this.state.name,
+        'phone': mobile,
+        'company_name': companyname,
+        'occupation': Occupation,
+        'education_qualification': Qualification,
+        'expertise_field': Expertise,
+        'userFile': photo,
+        'user_id': userIdnewww,
+      };
+      console.log('params', params)
+      var formData = new FormData();
+
+      for (var k in params) {
+        formData.append(k, params[k]);
+      }
+
+      fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/edit_profile', {
+        method: 'POST',
+        headers: {
+          'authorisation': this.authorisationToken
+        },
+        body: formData,
+      }).then((response) => response.json())
+
+        .then((responseJson) => {
+          console.log(responseJson)
+          if (responseJson.status === true) {
+            Alert.alert(responseJson.message);
+            { this.setState({ isVisible: false }) }
+
+            this.setState({
+              isLoading: false,
+            });
+
+            this.props.navigation.navigate('Profile');
+
+
+          } else if (responseJson.status === false) {
+            this.setState({
+              isLoading: false,
+            });
+            Alert.alert('Error', responseJson.message);
+
+          }
+        })
+        .catch(error => {
+          this.setState({ isLoading: false });
+          console.log(error);
+        })
+    }
+
+
+  }
+
+
+  // Fle_Picker = async () => {
+
+  //   try {
+  //     const res = await DocumentPicker.pick({
+  //       type: [DocumentPicker.types.images],
+  //     });
+  //     const split = res.uri.split('/');
+  //     const name = split.pop();
+  //     const inbox = split.pop();
+  //     const realPath = `${RNFS.TemporaryDirectoryPath}${inbox}/${name}`;
+  //     //let source = { uri: res.uri };
+
+  //     this.setState({
+  //       // file_name: res.name,
+  //       image: res.uri,
+  //       real_Path_name: res.name,
+  //       real_Path_type: res.type,
+  //     });
+  //     console.log('uri', res.uri)
+  //     console.log('type', res.type)
+  //     console.log('name', res.name)
+  //     console.log('size', res.size)
+  //   } catch (err) {
+  //     if (DocumentPicker.isCancel(err)) {
+  //       // User cancelled the picker, exit any dialogs or menus and move on
+  //     } else {
+  //       throw err;
+  //     }
+  //   }
+  // }
+
+
+
+
+  render() {
+
+    if (this.state.isLoading) {
+      return (
+        <View style={stylesIndi.container}>
+          <ActivityIndicator
+            visible={this.state.isLoading}
+            size="large"
+            color='#0ea457'
+            style={stylesIndi.activityIndicator} />
+        </View>
+      );
+    }
+    return (
+      <View style={{ flex: 1, flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
+
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+          <View style={{ flex: 1, flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
+            <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+            <View style={{ flex: 1, flexDirection: 'column', backgroundColor: '#FFFFFF', marginBottom: '20%' }}>
+
+              <View style={{ flexDirection: 'row', padding: 10 }}>
+                <View>
+                  <TouchableHighlight underlayColor="#ffffff00" onPress={() => {
+                    this.Fle_Picker();
+                  }} >
+                    {this.state.ProfileTag == 'ProfileExpert' ? <Image source={{ uri: this.state.image }}
+                      style={{
+                        width: 90, height: 90, borderRadius: 150 / 2, marginLeft: 5, marginTop: 10
+                      }} /> : this.state.ProfileTagEndUser == 'ProfileTagEndUser' ? <Image source={{ uri: this.state.image }}
+                        style={{
+                          width: 90, height: 90, borderRadius: 150 / 2, marginLeft: 5, marginTop: 10
+                        }} /> : <Image source={{ uri: this.state.image }}
+                          style={{
+                            width: 90, height: 90, borderRadius: 150 / 2, marginLeft: 5, marginTop: 10
+                          }} />}</TouchableHighlight></View>
+                <View style={{ flex: 1, flexDirection: 'column', height: '100%' }}>
+                  <Text style={{ color: '#444', fontWeight: 'bold', padding: 5, fontSize: 18, color: '#3C3C3C', marginLeft: 10, marginRight: 5, marginTop: 30, alignContent: 'center' }}>{this.state.name}</Text>
+                  {this.state.ProfileTag != 'ProfileExpert' && this.state.ProfileTagEndUser != 'ProfileTagEndUser' && this.state.role_type != '1' && this.state.role_type != '3' && this.state.role_type != '2' ? <Text style={{ fontSize: 14, color: '#ACABAB', marginLeft: 10 }}> Admin </Text> : null}
+                </View>
+              </View>
+              <View style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderWidth: 1,
+                borderColor: '#C8C8C8',
+                height: 45,
+                borderRadius: 5,
+                width: "90%",
+                marginLeft: 15, marginRight: 15,
+                margin: 10
+              }}>
+
+                <Image
+                  source={require('../imgs/mobile_icon.png')} //Change your icon image here
+                  style={{
+                    padding: 10,
+                    margin: 5,
+                    resizeMode: 'stretch',
+                    alignItems: 'center'
+                  }}
+                />
+                <TextInput
+                  style={{ flex: 1, color: 'black' }}
+                  underlineColorAndroid="transparent"
+                  keyboardType={'numeric'}
+                  maxLength={10}
+                  value={this.state.mobile}
+                  onChangeText={mobile => this.setState({ mobile })}
+                >
+
+                </TextInput>
+              </View>
+
+
+
+              <View style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderWidth: 1,
+                borderColor: '#C8C8C8',
+                height: 45,
+                borderRadius: 5,
+                width: "90%",
+                marginLeft: 15, marginRight: 15,
+                margin: 10
+              }}>
+
+                <Image
+                  source={require('../imgs/mail_icon.png')} //Change your icon image here
+                  style={{
+                    padding: 10,
+                    margin: 5,
+                    resizeMode: 'stretch',
+                    alignItems: 'center'
+                  }}
+                />
+
+                <TextInput
+                  style={{ flex: 1, color: 'black' }}
+                  keyboardType={'email-address'}
+                  onChangeText={email_save => this.setState({ email_save })}
+                  underlineColorAndroid="transparent"
+                  value={this.state.email_save}
+
+                >
+                </TextInput>
+              </View>
+
+              <View style={{ margin: 5, marginLeft: 15, marginTop: 8 }}>
+                <Text style={{
+                  fontSize: 16,
+                  color: '#BCBBBB',
+                  marginLeft: 5,
+                }} >password</Text>
+
+              </View>
+              <View style={{ margin: 5 }}>
+                <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10, color: 'black' }}
+                  onChangeText={password => this.setState({ password })}
+                  value={this.state.password}
+
+
+                >
+
+                </TextInput>
+
+              </View>
+
+              {this.state.ProfileTag === 'ProfileExpert' ? <View style={{ margin: 5, marginLeft: 15, marginTop: 8 }}>
+                <Text style={{
+                  fontSize: 16,
+                  color: '#BCBBBB',
+                  marginLeft: 5,
+                }} >Linkdin Url</Text>
+
+              </View> : null}
+              {this.state.ProfileTag === 'ProfileExpert' ? <View style={{ margin: 5 }}>
+                <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10, color: 'black' }}
+                  onChangeText={linkdin => this.setState({ linkdin })}
+                  value={this.state.linkdin}
+                >
+
+                </TextInput>
+
+              </View> : null}
+
+              {this.state.ProfileTag === 'ProfileExpert' ? <View style={{ margin: 5, marginLeft: 15, marginTop: 8 }}>
+                <Text style={{
+                  fontSize: 16,
+                  color: '#BCBBBB',
+                  marginLeft: 5,
+                }} >Facebook Url</Text>
+
+              </View> : null}
+              {this.state.ProfileTag === 'ProfileExpert' ? <View style={{ margin: 5 }}>
+                <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10, color: 'black' }}
+                  onChangeText={facebook => this.setState({ facebook })}
+                  value={this.state.facebook}
+                >
+                </TextInput>
+
+              </View> : null}
+
+              <View style={{ margin: 5, marginLeft: 15, marginTop: 8 }}>
+                <Text style={{
+                  fontSize: 16,
+                  color: '#BCBBBB',
+                  marginLeft: 5,
+                }} >Company name</Text>
+
+              </View>
+              <View style={{ margin: 5 }}>
+                <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10, color: 'black' }}
+                  onChangeText={companyname => this.setState({ companyname })}
+                  value={this.state.companyname}
+
+
+                >
+
+                </TextInput>
+
+              </View>
+
+              <View style={{ margin: 5, marginLeft: 15, marginTop: 8 }}>
+
+                <Text style={{
+                  fontSize: 16,
+                  color: '#BCBBBB',
+                  marginLeft: 5,
+                }} >Education Qualification</Text>
+              </View>
+              <View style={{ margin: 5 }}>
+                <TextInput style={{ height: 45, color: 'black', width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                  onChangeText={Qualification => this.setState({ Qualification })}
+                  value={this.state.Qualification}
+
+
+                ></TextInput>
+
+              </View>
+              <View style={{ margin: 5, marginLeft: 15, marginTop: 8 }}>
+
+                <Text style={{
+                  fontSize: 16,
+                  color: '#BCBBBB',
+                  marginLeft: 5,
+                }} >Area of Expertise fields</Text>
+              </View>
+              <View style={{ margin: 5 }}>
+                <TextInput style={{ height: 45, color: 'black', width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                  onChangeText={Expertise => this.setState({ Expertise })}
+                  value={this.state.Expertise}
+
+
+
+                ></TextInput>
+              </View>
+              <View style={{ margin: 5, marginLeft: 15, marginTop: 8 }}>
+
+                <Text style={{
+                  fontSize: 16,
+                  color: '#BCBBBB',
+                  marginLeft: 5,
+                }} >Occupation</Text>
+              </View>
+              <View style={{ margin: 5 }}>
+                <TextInput style={{ height: 45, color: 'black', width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                  onChangeText={Occupation => this.setState({ Occupation })}
+                  value={this.state.Occupation}
+                ></TextInput>
+
+              </View>
+
+              {this.state.ProfileTag === 'ProfileExpert' ? <View style={{ margin: 5, marginLeft: 15, marginTop: 8 }}>
+
+                <Text style={{
+                  fontSize: 16,
+                  color: '#BCBBBB',
+                  marginLeft: 5,
+                }} >Description</Text>
+              </View> : null}
+              {this.state.ProfileTag === 'ProfileExpert' ? <View style={{ margin: 5 }}>
+                <TextInput style={{ height: 65, textAlignVertical: 'top', color: 'black', width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                  onChangeText={description => this.setState({ description })}
+                  value={this.state.description}
+                ></TextInput>
+
+              </View> : null}
+
+
+
+
+
+
+
+            </View>
+
+
+
+
+          </View>
+
+        </ScrollView>
+
+        {this.state.ProfileTag === 'ProfileExpert' ?
+          <TouchableOpacity
+            onPress={() => this.Save_Edit_Expert()}
+            style={{
+              width: '100%',
+              height: 50,
+              backgroundColor: '#0ea457',
+              justifyContent: 'center',
+              alignItems: 'center',
+              position: 'absolute',
+              bottom: 0
+            }}
+          >
+
+            <Text style={{ color: 'white', fontSize: 20 }}>Save</Text>
+          </TouchableOpacity> : this.state.ProfileTagEndUser === 'ProfileTagEndUser' ? <TouchableOpacity
+            onPress={() => this.Save_Edit_User()}
+            style={{
+              width: '100%',
+              height: 50,
+              backgroundColor: '#0ea457',
+              justifyContent: 'center',
+              alignItems: 'center',
+              position: 'absolute',
+              bottom: 0
+            }}
+          >
+
+            <Text style={{ color: 'white', fontSize: 20 }}>Save</Text>
+          </TouchableOpacity> : <TouchableOpacity
+            onPress={() => this.Save_Profile()}
+            style={{
+              width: '100%',
+              height: 50,
+              backgroundColor: '#0ea457',
+              justifyContent: 'center',
+              alignItems: 'center',
+              position: 'absolute',
+              bottom: 0
+            }}
+          >
+
+              <Text style={{ color: 'white', fontSize: 20 }}>Save</Text>
+            </TouchableOpacity>}
+
+
+      </View>
+
+    )
+  }
+}
+
+
+const stylesIndi = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 70
+  },
+  activityIndicator: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 80
+  }
+})
+
+
+const stylesSpinner = StyleSheet.create({
+  spinnerTextStyle: {
+    color: '#F5F5F5'
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F5FCFF'
+  },
+  welcome: {
+    fontSize: 20,
+    textAlign: 'center',
+    margin: 10
+  },
+  instructions: {
+    textAlign: 'center',
+    color: '#333333',
+    marginBottom: 5
+  }
+});
+
+
+const stylesssss = StyleSheet.create({
+  container: {
+
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  inputContainer: {
+    borderBottomColor: '#F5FCFF',
+    borderRadius: 3,
+    borderBottomWidth: 1,
+    width: '90%',
+    height: 45,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  inputs: {
+    height: 45,
+    marginLeft: 16,
+    borderBottomColor: '#FFFFFF',
+    flex: 1,
+    textAlign: 'left'
+  },
+  input: {
+    margin: 5,
+    height: 100,
+    borderColor: '#F4F4F4',
+    borderWidth: 1,
+    marginBottom: 10,
+    textAlignVertical: 'top',
+  },
+  inputIcon: {
+    width: 30,
+    height: 30,
+    marginLeft: 15,
+    justifyContent: 'center'
+  },
+  buttonContainer: {
+    height: 55,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    borderRadius: 3,
+  },
+  signupButton: {
+    backgroundColor: "#00AD39",
+    justifyContent: 'center',
+  },
+  loginButton: {
+    backgroundColor: "#0ea457",
+    justifyContent: 'center',
+    width: '100%'
+  },
+  signUpText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+
+  },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,   //half radius will make it cirlce,
+    backgroundColor: 'red'
+  },
+  headline: {
+    textAlign: 'center', // <-- the magic
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginTop: 0,
+    width: 200,
+    backgroundColor: 'yellow',
+  },
+  loginText: {
+    color: 'white',
+    fontSize: 18,
+
+
+  }
+});
+
+const styless = StyleSheet.create({
+  MainContainer: {
+    alignItems: 'center',
+    margin: 5,
+    paddingTop: (Platform.OS === 'ios') ? 20 : 0
+  }
+});
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+
+  },
+  sideMenuIcon:
+  {
+
+    marginRight: 10,
+    marginLeft: 20
+
+  },
+  menuText: {
+
+    fontSize: 16,
+    color: '#444',
+    marginLeft: 5,
+
+
+  },
+  inputContainer: {
+    borderBottomColor: '#F5FCFF',
+    borderRadius: 3,
+    borderBottomWidth: 1,
+    width: '90%',
+    height: 45,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  inputs: {
+    height: 45,
+    marginLeft: 16,
+    borderBottomColor: '#FFFFFF',
+    flex: 1,
+  },
+  inputIcon: {
+    width: 30,
+    height: 30,
+    marginLeft: 15,
+    justifyContent: 'center'
+  },
+
+  buttonContainer: {
+    height: 45,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
+    width: '80%',
+    marginLeft: 40,
+    borderRadius: 3,
+  },
+  signupButton: {
+    backgroundColor: "#00AD39",
+    marginTop: 30,
+    justifyContent: 'center',
+  },
+  signUpText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+  }
+});

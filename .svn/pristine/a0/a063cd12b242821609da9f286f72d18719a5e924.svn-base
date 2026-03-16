@@ -1,0 +1,401 @@
+import React, { Component } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TextInput,
+    Button,
+    TouchableOpacity,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    Icon,
+    StatusBar,
+    ScrollView,
+    tintColor,
+    BackHandler,
+    FlatList, ActivityIndicator
+} from 'react-native';
+import styles from './styles'
+// import {
+//     Menu,
+//     MenuProvider,
+//     MenuOptions,
+//     MenuOption,
+//     MenuTrigger,
+//   } from 'react-native-popup-menu';
+import { Popover, PopoverContainer } from 'react-native-simple-popover';
+import Modal from 'react-native-modal';
+import { createAppContainer } from 'react-navigation';
+import { createStackNavigator } from 'react-navigation-stack';
+import AsyncStorage from '@react-native-community/async-storage';
+import { NavigationEvents } from "react-navigation";
+import Spinner from 'react-native-loading-spinner-overlay';
+import RadioGroup from 'react-native-radio-buttons-group';
+import { Checkbox } from 'react-native-paper';
+export default class EndUser extends Component {
+
+
+    static navigationOptions = ({ navigation }) => {
+        const { params = {} } = navigation.state;
+        return {
+            title: 'User Management',
+            headerStyle: {
+                backgroundColor: '#0ea457',
+            },
+            headerTintColor: '#FFFFFF',
+            headerTitleAlign: 'center',
+
+            headerTitleStyle: {
+                fontSize: 20,
+
+            },
+
+            headerRight: (
+                <View style={{ flexDirection: 'row', marginBottom: 20 }}>
+                    <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end' }}>
+                        <Image source={require('../../imgs/email_icon.png')} style={{ marginRight: 40 }} />
+                    </View>
+
+                    <TouchableOpacity onPress={() => params.handleSave()} style={{ position: 'absolute', right: 10, alignSelf: 'flex-end' }}>
+                        <View  >
+                            <Image source={require('../../imgs/filter_icon.png')} style={{}} />
+                        </View>
+
+                    </TouchableOpacity>
+
+
+                </View>
+            )
+        }
+    }
+
+    constructor(props) {
+        super(props);
+        this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+        this.state = {
+            isVisible: false, //state of modal default false
+            isPopoverVisible: false,
+            popoverPlacement: 'left',
+            isModalVisible: false,
+            isLoading: true,
+            spinner: true,
+            imgPath: '',
+            query_item: '',
+            enduser_i: '',
+            id: '',
+            DiscardReason: '',
+            checkedExpert: false,
+            data: [
+                {
+                    label: 'Approved',
+                    color: '#00A852',
+                    size: 22
+
+                },
+                {
+                    label: 'Blocked',
+                    value: "I'm",
+                    color: '#00A852',
+                    size: 22
+                },
+                {
+                    label: 'Pending',
+                    color: '#00A852',
+                    size: 22
+                },
+
+            ],
+
+        }
+
+    }
+
+    onPress = data => this.setState({ data });
+
+
+    componentDidMount() {
+        this.props.navigation.setParams({ handleSave: this._saveDetails.bind(this) });
+    }
+
+    componentWillMount() {
+        BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+
+    }
+
+    componentWillUnmount() {
+        BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    handleBackButtonClick() {
+        console.log("hello_props", this.props);
+        this.props.navigation.goBack(null);
+        // BackHandler.exitApp();
+        return true;
+    }
+
+
+
+
+    _saveDetails() {
+        this.setState({ isModalVisible: true })
+    }
+
+    render() {
+        let selectedButton = this.state.data.find(e => e.selected == true);
+        selectedButton = selectedButton ? selectedButton.value : this.state.data[0].label;
+        const { checkedExpert } = this.state;
+        return (
+
+            <View style={{ flex: 1 }}>
+
+                <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+
+                <View style={styles.container}>
+                    <View style={{
+                        flex: 1, justifyContent: 'flex-start',
+                        alignItems: 'flex-start', flexDirection: 'column'
+                    }}>
+                        <Modal transparent={true}
+                            animationType={"fade"}
+                            isVisible={this.state.isModalVisible}>
+                            <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', padding: 10, alignItems: 'center' }}>
+
+                                <View style={{ flex: 1, flexDirection: 'column' }}>
+                                    <Text style={{ color: 'white', padding: 2, fontSize: 18, color: '#00A852', marginLeft: 10, marginRight: 5 }}>Filter Your Results</Text>
+
+                                </View>
+                                <TouchableOpacity onPress={() => {
+                                    this.setState({ isModalVisible: false })
+                                }}>
+                                    <Image source={require('.././../imgs/close.png')}
+                                        style={{
+                                            borderRadius: 150 / 2, marginRight: 5, alignSelf: 'center'
+                                        }} />
+                                </TouchableOpacity >
+                            </View>
+                            <View
+                                style={{
+                                    height: 1,
+                                    width: '100%',
+                                    backgroundColor: '#ccc',
+                                }}
+                            />
+                            <View style={{ backgroundColor: '#FFFFFF' }}>
+                                <Text style={{ color: 'white', padding: 2, fontSize: 14, color: '#000', marginLeft: 20, marginRight: 5, marginTop: 15 }}>Name</Text>
+
+                                <TextInput style={styles.input}
+                                    underlineColorAndroid="transparent"
+                                    placeholder="Enter user name"
+                                    autoCapitalize="none"
+                                    paddingLeft={10}
+                                    multiline={true}
+                                    onChangeText={(DiscardReason) => this.setState({ DiscardReason })}
+                                />
+
+                            </View>
+
+
+
+
+                            <View style={{ backgroundColor: '#FFFFFF' }}>
+                                <Text style={{ color: 'white', padding: 2, fontSize: 14, color: '#000', marginLeft: 20, marginRight: 5, marginTop: 15 }}>Email Address</Text>
+
+                                <TextInput style={styles.input}
+                                    underlineColorAndroid="transparent"
+                                    placeholder="Enter email address"
+                                    autoCapitalize="none"
+                                    paddingLeft={10}
+                                    multiline={true}
+                                    onChangeText={(DiscardReason) => this.setState({ DiscardReason })}
+                                />
+
+                            </View>
+
+
+                            <View style={{ backgroundColor: '#FFFFFF' }}>
+                                <Text style={{ color: 'white', padding: 2, fontSize: 14, color: '#000', marginLeft: 20, marginRight: 5, marginTop: 15 }}>Status</Text>
+                            </View>
+
+                            <View style={{
+                                backgroundColor: '#FFFFFF',
+                                justifyContent: 'flex-start',
+                                alignItems: 'flex-start'
+                            }}>
+
+                                <View style={{ marginBottom: 20, marginTop: 15, marginLeft: 10 }}>
+                                    <RadioGroup radioButtons={this.state.data} onPress={this.onPress} flexDirection='row' color='red' />
+                                </View>
+                            </View>
+
+                            <View style={{
+                                flexDirection: 'row',
+                            }}>
+
+
+                                <TouchableHighlight style={{
+                                    height: 50,
+                                    flexDirection: 'row',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    width: '50%',
+                                    backgroundColor: "#E8E8E8",
+                                }}
+                                // onPress={this.UserLoginFunction}
+                                >
+                                    <Text style={{ color: 'black', fontSize: 18 }}>Reset</Text>
+                                </TouchableHighlight>
+
+                                <TouchableHighlight style={{
+                                    height: 50,
+                                    flexDirection: 'row',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    width: '50%',
+                                    backgroundColor: "#00AD39",
+
+                                }}
+                                // onPress={this.UserLoginFunction}
+                                >
+                                    <Text style={{ color: 'white', fontSize: 18 }}>Search</Text>
+                                </TouchableHighlight>
+
+                            </View>
+
+                        </Modal>
+                    </View>
+
+                </View>
+
+
+
+                <PopoverContainer >
+                    <View style={{ flex: 1 }}>
+                        <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+                        <View style={{ flex: 1, flexDirection: 'column', alignItems: 'center' }}>
+
+
+                            <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF' }}>
+                                <View style={{ marginTop: 15, marginLeft: 10 }} >
+                                    <Checkbox status={checkedExpert ? 'checked' : 'unchecked'} onPress={() => { this.setState({ checkedExpert: !checkedExpert }); }} />
+
+                                </View>
+
+                                <Image source={{ uri: 'http://grcgreentip.com/assets/uploads/users/72a65ac0c962328c5589de14a72b8b4e.jpg' }}
+                                    style={{
+                                        width: 40, height: 40, borderRadius: 150 / 2, marginTop: 15, marginLeft: 10
+                                    }} />
+                                <View style={{ flex: 1, flexDirection: 'column', height: '100%' }}>
+                                    <Text style={{ color: 'white', fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5, marginTop: 10, paddingLeft: 5 }}> Monu Kumar </Text>
+
+
+                                    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                                        <Text style={{ color: 'white', fontSize: 14, color: '#ACABAB', marginLeft: 10, marginTop: 2, paddingLeft: 5 }}> monuk@triazinesoft.com</Text>
+                                        <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', bottom: 5 }}>
+                                            <Image source={require('../../imgs/right.png')} style={{ marginRight: 10 }} />
+                                        </View>
+
+
+
+                                        <Text>
+                                        </Text>
+                                    </View>
+
+
+
+                                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingBottom: 15, alignContent: 'center' }}>
+                                        <Text style={{ color: 'white', fontSize: 14, color: '#ACABAB', marginLeft: 10, marginTop: 2, paddingLeft: 5 }}> Status:</Text>
+                                        <Text style={{ color: 'white', fontSize: 14, color: 'red', marginLeft: 5, marginTop: 2 }}>Block</Text>
+
+                                        <Text>
+                                        </Text>
+                                    </View>
+                                </View>
+
+
+
+                                <View style={styles.container}>
+
+                                    <Popover placement={this.state.popoverPlacement} arrowWidth={10}
+                                        arrowHeight={10} isVisible={this.state.isPopoverVisible} component={() => (
+                                            <View style={{ borderColor: 'black', margin: 2, borderWidth: .4, backgroundColor: '#FFFFFF', marginRight: -5, marginTop: 5 }} >
+
+                                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#0ea457', padding: 7, alignContent: 'center' }}>
+                                                    <Image source={require('../../imgs/edit_white_icon.png')} style={{ marginRight: 15 }} />
+
+                                                    <Text style={{ color: 'white', fontSize: 15, marginRight: 20 }} >Edit</Text>
+                                                    <Text>
+                                                    </Text>
+                                                </View>
+
+
+                                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#FFFFFF', padding: 7, alignContent: 'center' }}>
+                                                    <Image source={require('../../imgs/status_green_icon.png')} style={{ marginRight: 15 }} />
+
+                                                    <Text style={{ color: 'black', fontSize: 15, marginRight: 20 }}>Status</Text>
+                                                    <Text>
+                                                    </Text>
+                                                </View>
+
+
+                                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#0ea457', padding: 7, alignContent: 'center' }}>
+                                                    <Image source={require('../../imgs/delete_white_icon.png')} style={{ marginRight: 15 }} />
+
+                                                    <Text style={{ color: 'white', fontSize: 15, marginRight: 20 }}>Delete</Text>
+                                                    <Text>
+                                                    </Text>
+                                                </View>
+
+
+                                            </View>
+                                        )}>
+                                        <TouchableOpacity onPress={() => { this.setState({ isPopoverVisible: !this.state.isPopoverVisible }) }}>
+                                            <Image source={require('../../imgs/dott.png')} style={{ borderRadius: 150 / 2, marginTop: 25, marginRight: 5 }} />
+                                        </TouchableOpacity>
+                                    </Popover>
+
+
+                                </View>
+
+                            </View>
+
+                        </View>
+
+                    </View>
+                </PopoverContainer>
+
+
+
+                <TouchableOpacity
+                    activeOpacity={0.7}
+                    style={styles.TouchableOpacityStyle}
+                    onPress={() => this.props.navigation.navigate('AddEndUser')}
+                >
+
+                    <Image
+                        //We are making FAB using TouchableOpacity with an image
+                        //We are using online image here
+                        source={{
+                            uri: 'https://i.stack.imgur.com/bowrw.png',
+                        }}
+                        //You can use you project image Example below
+                        //source={require('./images/float-add-icon.png')}
+                        style={styles.FloatingButtonStyle}
+                    />
+                </TouchableOpacity>
+            </View>
+
+
+        )
+
+    }
+}
+
+
+
+
+
+
+

@@ -1,0 +1,303 @@
+import React from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  TouchableHighlight,
+  Image,
+  ImageBackground,
+  Alert,
+  TouchableOpacity,
+  ActivityIndicator,
+  BackHandler,
+  FlatList,
+  StatusBar,
+  ScrollView
+} from 'react-native';
+import Modal from 'react-native-modal';
+import { StackActions, NavigationActions ,SafeAreaView} from 'react-navigation';
+import AsyncStorage from '@react-native-community/async-storage';
+
+export default class AdminResponded extends React.Component {
+
+  state = {
+    isVisible: false, //state of modal default false
+    isModalVisible: false,
+    isLoading: true,
+    imgPath: '',
+    adminDetails: '',
+    adminAnswer: ''
+  }
+  static navigationOptions = ({ navigation }) => {
+    const respond_query = navigation.getParam('responded_query');
+    return {
+      title: 'Responded',
+      headerStyle: {
+        backgroundColor: '#0ea457',
+      },
+      headerTintColor: '#FFFFFF',
+      headerTitleAlign: 'center',
+
+      headerTitleStyle: {
+        fontSize: 20,
+
+      },
+
+      headerRight: (
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', bottom: 15 }}>
+            <Image source={require('../imgs/inbox_icon.png')} style={{ marginRight: 10 }} />
+          </View>
+          <View style={{ position: 'absolute', right: 10, bottom: 20, alignSelf: 'flex-end', borderRadius: 15, backgroundColor: 'red', width: 18, height: 18 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 12, textAlign: 'center', fontWeight: 'bold' }}>{respond_query}</Text>
+          </View>
+        </View>
+      )
+    }
+  }
+
+  componentWillMount() {
+    BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    this.DashboardDataResponded();
+
+  }
+
+  componentWillUnmount() {
+    BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+  }
+
+  handleBackButtonClick() {
+    console.log("hello_props", this.props);
+    this.props.navigation.goBack(null);
+    // BackHandler.exitApp();
+    return true;
+  }
+
+  constructor() {
+    super();
+    this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+  }
+
+  toggleModal = (adminData, adminAnswer) => {
+    this.setState({ isModalVisible: !this.state.isModalVisible });
+    this.setState({ adminDetails: adminData });
+    this.setState({ adminAnswer: adminAnswer });
+    console.log(this.state.adminAnswer);
+    // this.getAnswerByExpert();
+  };
+
+  toggleModal_Close = () => {
+    this.setState({ isModalVisible: !this.state.isModalVisible });
+  };
+
+
+  FlatListItemSeparator = () => {
+    return (
+      <View
+        style={{
+          height: 1,
+          width: '100%',
+          backgroundColor: '#ccc'
+        }}
+      />
+    );
+  }
+  DashboardDataResponded = async () => {
+    const userIdnewww = await AsyncStorage.getItem('id')
+
+    var params = {
+      'user_id': userIdnewww,
+      'response_type': 'responded_query',
+      'per_page': '50'
+    };
+    console.log('params', params)
+
+    var formData = new FormData();
+
+    for (var k in params) {
+      formData.append(k, params[k]);
+    }
+
+    fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/dashboard', {
+      method: 'POST',
+      headers: {
+        'authorisation': this.authorisationToken
+      },
+      body: formData,
+    }).then((response) => response.json())
+
+      .then((responseJson) => {
+        console.log(responseJson)
+        if (responseJson.status === true) {
+          const type = responseJson.data;
+
+          this.setState(
+            {
+              isLoading: false,
+              dataSource: type.queries,
+              imgPath: type.imagepath
+            },
+            function () {
+              // this.arrayholder = type.queries;
+            }
+          );
+
+
+          //Alert.alert(responseJson.message);
+
+        } else if (responseJson.status === false) {
+          Alert.alert('Error', responseJson.message);
+        }
+      })
+      .catch(error => {
+        this.setState({ loader: false });
+        console.log(error);
+      })
+
+  }
+
+
+  render() {
+
+    if (this.state.isLoading) {
+      return (
+        <View style={stylesIndi.container}>
+          <ActivityIndicator
+            size="large"
+            color='#0ea457'
+            style={stylesIndi.activityIndicator} />
+        </View>
+      );
+    }
+    return (
+      <View style={{ flex: 1, backgroundColor: '#fff' }}>
+        <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+        <View style={{ flex: 0, backgroundColor: '#FFFFFF' }}>
+          <FlatList
+            data={this.state.dataSource}
+            ItemSeparatorComponent={this.FlatListItemSeparator}
+            //Item Separator View
+            renderItem={({ item }) => (
+              <View style={{ flex: 0 }}>
+                <TouchableOpacity onPress={() => this.toggleModal(item, item.answerData)}>
+                  <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', marginBottom: 0 }}>
+                    <Image source={{ uri: this.state.imgPath + item.user_image }} style={{ alignSelf: 'center',width: 50, height: 50, borderRadius: 150 / 2, marginLeft: 15 }} />
+                    <View style={{ flex: 1, height: '100%' }}>
+                      <Text style={{ color: 'white', padding: 5, fontSize: 15, color: '#444', marginLeft: 6, marginRight: 5, marginTop: 8 }}>{item.query}  </Text>
+                      <Text style={{ color: 'white', fontSize: 14, color: '#ACABAB', marginLeft: 10 }}>Category: {item.category_name} </Text>
+                      <Text style={{ color: 'white', paddingTop: 2, paddingBottom: 5, fontSize: 14, color: '#ACABAB', marginLeft: 10 }}>Ask: {item.asked_date} </Text>
+                    </View>
+                    <Image source={require('../imgs/forwardArr.png')} style={{ borderRadius: 150 / 2, marginTop: 40, marginRight: 5 }} />
+                  </View>
+                </TouchableOpacity>
+              </View>
+
+
+            )}
+
+            enableEmptySections={true}
+            keyExtractor={(item, index) => index.toString()}
+          />
+        </View>
+        {/* MODAL FOR ANSWER REVIEW */}
+        <View style={{flex:1}}>
+          <View style={{flex:1}}>
+          <View style={{ flex: 1, justifyContent: 'flex-start', alignItems: 'flex-start', flexDirection: 'column' }}>
+            <Modal style={{flex:1}} isVisible={this.state.isModalVisible}>
+            <SafeAreaView forceInset={{ bottom: 'never' }} style={{ flex: 1, backgroundColor: '#FFFFFF'  }}>
+              <View style={{ flex: 1, backgroundColor: '#FFFFFF'}}>
+                <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', marginBottom: 2 }}>
+                  <Image source={{ uri: this.state.imgPath + this.state.adminDetails.user_image }} style={{ width: 60, height: 60, borderRadius: 150 / 2, marginTop: 16, marginLeft: 5 }} />
+                  <View style={{ flex: 1, height: '100%' }}>
+                    <Text style={{ padding: 0, marginTop: 18, fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5, fontWeight: '600' }}>{this.state.adminDetails.query}</Text>
+                    <Text style={{ fontSize: 14, color: '#ACABAB', marginLeft: 10 }}>Category: {this.state.adminDetails.category_name} </Text>
+                    <Text style={{ paddingTop: 2, paddingBottom: 5, fontSize: 14, color: '#ACABAB', marginLeft: 10, marginBottom: 10 }}>Ask: {this.state.adminDetails.asked_date} </Text>
+                  </View>
+                  <TouchableOpacity onPress={() => { this.toggleModal_Close(); }}>
+                    <Image source={require('../imgs/close.png')} style={{ borderRadius: 150 / 2, marginTop: 18, marginRight: 8, alignSelf: 'flex-end', opacity: 0.5 }} />
+                  </TouchableOpacity>
+                </View>
+                <View>
+                  <Text style={{ backgroundColor: '#f4f4f4', padding: 6, paddingLeft: 10, fontSize: 16 }}>Answer</Text>
+                </View>
+                <View style={{ flex: 0, marginBottom: 4, marginTop: 10, backgroundColor: '#FFFFFF' }}>
+                  <View style={{ flexDirection: 'row' }}>
+                    {this.state.adminAnswer.expert_image ?
+                      <Image source={{ uri: this.state.imgPath + this.state.adminAnswer.expert_image }} style={{ width: 50, height: 50, borderRadius: 150 / 2, marginTop: 10, marginLeft: 5 }} />
+                      :
+                      <Image source={require('../imgs/userImg.png')} style={{ width: 50, height: 50, borderRadius: 150 / 2, marginTop: 14, marginLeft: 5 }} />
+                    }
+
+                    <View style={{ flex: 1, height: '100%' }}>
+                      <Text style={{ color: 'white', padding: 5, paddingBottom: 0, fontSize: 16, color: '#3C3C3C', marginLeft: 9, marginTop: 10, fontWeight: 'bold' }}>{this.state.adminAnswer.expert_name}</Text>
+                      <Text style={{ color: 'white', fontSize: 12, color: '#ACABAB', marginLeft: 10 }}> {this.state.adminAnswer.answer_date} </Text>
+                    </View>
+                  </View>
+                  <View style={{ height: '77%' }} >
+                    <ScrollView>
+                      <Text style={{ color: 'white', marginBottom: 4, paddingTop: 15, alignSelf: 'stretch', paddingBottom: 5, fontSize: 16, color: '#ACABAB', marginLeft: 10, width: '90%', textAlign: 'left' }}>{this.state.adminAnswer.answer}</Text>
+
+                    </ScrollView>
+                  </View>
+                </View>
+              </View>
+              </SafeAreaView>
+            </Modal>
+          </View>
+          </View>
+        </View>
+        {/* MODAL END */}
+      </View>
+    );
+  }
+}
+const stylesIndi = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 70
+  },
+  activityIndicator: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 80
+  }
+})
+
+const styless = StyleSheet.create(
+  {
+    MainContainer:
+    {
+
+      alignItems: 'center',
+      margin: 5,
+      paddingTop: (Platform.OS === 'ios') ? 20 : 0
+    }
+
+  });
+
+const styles = StyleSheet.create({
+  container: {
+
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,   //half radius will make it cirlce,
+    backgroundColor: 'red'
+  },
+  headline: {
+    textAlign: 'center', // <-- the magic
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginTop: 0,
+    width: 200,
+    backgroundColor: 'yellow',
+  }
+});

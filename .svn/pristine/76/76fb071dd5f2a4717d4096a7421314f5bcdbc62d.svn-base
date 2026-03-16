@@ -1,0 +1,107 @@
+import React from 'react';
+import { createAppContainer } from 'react-navigation';
+import { createStackNavigator } from 'react-navigation-stack'
+import { createDrawerNavigator } from 'react-navigation-drawer';
+import Login from './pages/login';
+import ForgotPassword from './pages/forgotPassword';
+import Dashboard from './pages/Dashboard';
+import Signup from './pages/Signup';
+import DrawerMenu from './pages/DrawerMenu';
+import NewQuery from './pages/NewQuery';
+import AdminRespondQuery from './pages/adminRespondQuery';
+import RespondAnswer from './pages/respondAnswerQuery';
+import AssignExpert from './pages/AssignExpert';
+import BulkEmail from './pages/BulkEmail';
+import Splash from './pages/Splash';
+import AdminResponded from './pages/AdminResponded';
+import AboutUS from './pages/aboutUs';
+import ChangePassword from './pages/changePassword';
+import KnowledgeCenter from './pages/knowledgeCenter';
+import Profile from './pages/profile';
+import Test from './pages/Test';
+import Common from './pages/Common';
+import FAQ from './pages/FAQ';
+import ContactUs from './pages/ContactUs';
+import EditProfile from './pages/EditProfile';
+import EndUser from './pages/End_User/EndUser';
+import ExpertManagement from './pages/Exper_Management/ExpertManagement';
+import AddEndUser from './pages/AddEndUser'
+import AddExpert from './pages/AddExpert'
+import EndUserDashboard from './User_Module/EndUserDashboard'
+import Askourexpert from './User_Module/Askourexpert'
+import Expert_Dashboard from './/Expert_Module/Expert_Dashboard'
+import All_Query from './//Expert_Module/All_Query'
+import Answered_Query from './//Expert_Module/Answered_Query'
+import Unanswered_Query from './//Expert_Module/Unanswered_Query'
+import MD_Dashboard from './MD_module/md_Dashboard/md_dashboard'
+import RespondByExpert from './//Expert_Module/RespondByExpert'
+import Report_Dashboard from './MD_module/md_Report/Report_Dashboard'
+import New_Query_Report from './MD_module/md_Report/New_Query_Report'
+import Pending_Query_Report from './MD_module/md_Report/Pending_Query_Report'
+import Close_Query_Report from './MD_module/md_Report/Close_Query_Report'
+import Total_Query_Report from './MD_module/md_Report/Total_Query_Report'
+
+
+
+const AppNavigation = createStackNavigator({
+  Login: { screen: Login },
+  SignUp: { screen: Signup },
+  ForgotPassword: { screen: ForgotPassword },
+  Dashboard: { screen: Dashboard },
+  NewQuery: { screen: NewQuery },
+  AdminRespondQuery: { screen: AdminRespondQuery },
+  RespondAnswer: { screen: RespondAnswer },
+  AssignExpert: { screen: AssignExpert },
+  BulkEmail: { screen: BulkEmail },
+  Splash: { screen: Splash },
+  AdminResponded: { screen: AdminResponded },
+  AboutUS: { screen: AboutUS },
+  ChangePassword: { screen: ChangePassword },
+  KnowledgeCenter: { screen: KnowledgeCenter },
+  Profile: { screen: Profile },
+  Common: { screen: Common },
+  Test: { screen: Test },
+  FAQ: { screen: FAQ },
+  ContactUs: { screen: ContactUs },
+  EditProfile: { screen: EditProfile },
+  EndUser: { screen: EndUser },
+  ExpertManagement: { screen: ExpertManagement },
+  AddEndUser: { screen: AddEndUser },
+  AddExpert: { screen: AddExpert },
+  EndUserDashboard: { screen: EndUserDashboard },
+  Askourexpert: { screen: Askourexpert },
+  Expert_Dashboard: { screen: Expert_Dashboard },
+  All_Query: { screen: All_Query },
+  Answered_Query: { screen: Answered_Query },
+  Unanswered_Query: { screen: Unanswered_Query },
+  MD_Dashboard: { screen: MD_Dashboard },
+  Unanswered_Query: { screen: Unanswered_Query },
+  RespondByExpert: { screen: RespondByExpert },
+  Report_Dashboard: { screen: Report_Dashboard },
+  New_Query_Report: { screen: New_Query_Report },
+  Pending_Query_Report: { screen: Pending_Query_Report },
+  Close_Query_Report: { screen: Close_Query_Report },
+  Total_Query_Report: { screen: Total_Query_Report }
+
+
+},
+  {
+    initialRouteName: 'Splash',
+    contentComponent: DrawerMenu
+  });
+const DrawerNavigation = createDrawerNavigator(
+  {
+    Login: { screen: AppNavigation }
+  },
+  {
+    initialRouteName: "Login",
+    drawerBackgroundColor: "green",
+    contentOptions: {
+      activeTintColor: "red"
+    },
+    contentComponent: DrawerMenu
+  }
+);
+export default createAppContainer(DrawerNavigation);
+
+

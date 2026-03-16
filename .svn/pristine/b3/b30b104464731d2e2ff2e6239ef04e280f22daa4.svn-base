@@ -1,0 +1,282 @@
+import { Platform, Dimensions, StyleSheet } from 'react-native';//
+const width = Dimensions.get("window").width;
+
+//import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+//import EStyleSheet from 'react-native-extended-stylesheet';
+export default StyleSheet.create({
+    stylesIndi_container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 70
+    },
+    activityIndicator: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 80
+    },
+    Main_View: {
+        flex: 1, backgroundColor: '#FFFFFF'
+
+    },
+    Main_Child: {
+        flex: 1, backgroundColor: '#FFFFFF'
+
+    },
+
+    View_v1: {
+        flex: 1, backgroundColor: '#FFFFFF'
+
+    },
+
+    View_v2: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FFFFFF'
+    },
+
+    View_v3: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        borderBottomWidth: .5,
+        borderColor: '#000',
+        borderTopWidth: .5,
+        height: 50
+    },
+
+    View_v4: {
+        flex: 1, padding: 10
+
+    },
+
+
+    Image_Add_v: {
+        padding: 10,
+        margin: 5,
+        height: 25,
+        width: 25,
+        marginRight: 5,
+        resizeMode: 'stretch',
+        alignItems: 'center'
+    },
+
+    View_v5: {
+        height: "65%", width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 20, marginRight: 20, marginTop: 10, textAlignVertical: 'top', color: '#000',
+
+    },
+
+    View_v6: {
+        flexDirection: 'row',
+
+    },
+    Reset_bt: {
+
+        height: 50,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '50%',
+        backgroundColor: "#F9AE2D",
+    },
+
+    Reset_tv: {
+
+        color: 'white', fontSize: 18
+
+    },
+
+
+    Submit_bt: {
+
+        height: 50,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '50%',
+        backgroundColor: "#00AD39",
+    },
+
+
+    Submit_tv: {
+
+        color: 'white', fontSize: 18
+
+    },
+
+    View_v7: {
+
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start'
+    },
+
+    View_v8: {
+        flex: 1, height: '100%', justifyContent: 'flex-start', alignItems: 'flex-start', flexDirection: 'column'
+
+    },
+    View_Model: {
+        margin: 0
+
+    },
+
+    View_v9: {
+        flex: 1, backgroundColor: '#FFFFFF'
+
+    },
+
+    View_v10: {
+        flexDirection: 'row', backgroundColor: '#FFFFFF', marginBottom: 2
+
+    },
+
+    View_v11: {
+        flex: 1, height: '100%'
+
+    },
+
+    Add_Category_tv: {
+        color: 'white', marginTop: 5, fontSize: 22, color: 'black', alignItems: 'center', alignSelf: 'center'
+
+    },
+
+
+    Close_bt: {
+        borderRadius: 150 / 2, marginTop: 10, alignSelf: 'flex-end', padding: 5, marginRight: 5
+
+    },
+
+
+
+    View_v12: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FFFFFF'
+    },
+
+    View_v13: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        borderBottomWidth: .5,
+        borderColor: '#000',
+        borderTopWidth: .5,
+        height: 50
+    },
+
+    Search_v: {
+        padding: 10,
+        margin: 5,
+        height: 25,
+        width: 25,
+        marginRight: 5,
+        resizeMode: 'stretch',
+        alignItems: 'center'
+    },
+    Search_cat: {
+        flex: 1, padding: 10
+
+    },
+
+    Sperator: {
+
+        height: 1,
+        width: '100%',
+        backgroundColor: '#ccc',
+    },
+
+    Add_bt: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+        height: 55,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        borderRadius: 3,
+    },
+
+
+    Add_tv: {
+
+        color: 'white',
+        fontSize: 18,
+    },
+
+
+
+    container: {
+        flex: 1,
+        backgroundColor: "#a8e9f4"
+    },
+
+    wrapContent: {
+        position: 'relative',
+        flexDirection: 'row',
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        margin: 8,
+        height: 40,
+        paddingHorizontal: 10
+    },
+
+    boxSelect: {
+        justifyContent: 'flex-start',
+        alignContent: 'center',
+        borderRadius: 5,
+        paddingLeft: 10,
+        width: width - 10
+    },
+
+    contentChecked: {
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        height: '100%',
+        flexDirection: 'row'
+    },
+
+    iconChecked: {
+        marginRight: 30,
+        tintColor: '#0ea457'
+
+    },
+
+    alignCenter: {
+        lineHeight: 40,
+        color: 'black'
+    },
+
+    title: {
+        padding: 10
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+})

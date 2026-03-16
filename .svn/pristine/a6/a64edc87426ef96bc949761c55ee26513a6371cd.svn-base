@@ -1,0 +1,621 @@
+import React, { Component } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  TouchableOpacity,
+  TouchableHighlight,
+  Image,
+  Alert,
+  StatusBar,
+  BackHandler,
+  FlatList,
+  ActivityIndicator
+} from 'react-native';
+
+import { Popover, PopoverContainer } from 'react-native-simple-popover';
+import Modal from 'react-native-modal';
+import { createAppContainer } from 'react-navigation';
+import { createStackNavigator } from 'react-navigation-stack';
+import AsyncStorage from '@react-native-community/async-storage';
+import { NavigationEvents } from "react-navigation";
+import Spinner from 'react-native-loading-spinner-overlay';
+import DatePicker from 'react-native-datepicker';
+import Icon from 'react-native-vector-icons/FontAwesome';
+export default class NewQuery extends Component {
+
+  static navigationOptions = ({ navigation }) => {
+    const new_query = navigation.getParam('new_query');
+    return {
+      title: 'New Query',
+      headerStyle: {
+        backgroundColor: '#0ea457',
+      },
+      headerTintColor: '#FFFFFF',
+      headerTitleAlign: 'center',
+
+      headerTitleStyle: {
+        fontSize: 20,
+
+      },
+
+      headerRight: (
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', bottom: 15 }}>
+            <Image source={require('../imgs/inbox_icon.png')} style={{ marginRight: 10 }} />
+          </View>
+          <View style={{ position: 'absolute', right: 10, bottom: 20, alignSelf: 'flex-end', borderRadius: 15, backgroundColor: 'red', width: 18, height: 18 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 12, textAlign: 'center', fontWeight: 'bold' }}>{new_query}</Text>
+          </View>
+        </View>
+      )
+    }
+  }
+  constructor(props) {
+    super(props);
+    this.toggleModal = this.toggleModal.bind(this);
+    this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+    this.state = {
+      isVisible: false, //state of modal default false
+      isPopoverVisible: 0,
+      showPop: false,
+      popoverPlacement: 'left',
+      isModalVisible: false,
+      isLoading: true,
+      spinner: true,
+      imgPath: '',
+      query_item: '',
+      enduser_i: '',
+      id: '',
+      DiscardReason: '',
+      date: '',
+      date_End: ''
+
+    }
+
+  }
+
+
+  toggleModal_Close = () => {
+    this.setState({ isModalVisible: !this.state.isModalVisible });
+
+  };
+  toggleModal = (query, enduser_image, id) => {
+    console.log('enduser_image', enduser_image)
+    this.setState({ isModalVisible: !this.state.isModalVisible, query_item: query });
+    this.setState({ enduser_i: enduser_image });
+    this.setState({ id: id });
+  };
+
+
+  componentWillMount() {
+    BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    this.DashboardDataNewQuery();
+
+  }
+
+  componentWillUnmount() {
+    BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+  }
+
+  handleBackButtonClick() {
+    console.log("hello_props", this.props);
+    this.props.navigation.goBack(null);
+    // BackHandler.exitApp();
+    return true;
+  }
+
+  FlatListItemSeparator = () => {
+    return (
+      <View
+        style={{
+          height: 1,
+          width: '100%',
+          backgroundColor: '#ccc',
+        }}
+      />
+    );
+  }
+
+  validate_field = () => {
+    const { DiscardReason } = this.state;
+
+    if (DiscardReason == "") {
+      alert("Enter Valid Discard Reason")
+      return false
+    }
+    return true
+  }
+
+  Discard_Query = async () => {
+    if (this.validate_field()) {
+      this.setState({ isLoading: true });
+      const user_id = await AsyncStorage.getItem('id')
+
+
+      var params = {
+        'query_id': this.state.id,
+        'user_id': user_id,
+        'per_page': '50'
+      };
+
+      console.log('params', params)
+      var formData = new FormData();
+
+      for (var k in params) {
+        formData.append(k, params[k]);
+      }
+
+      fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/discard_query', {
+        method: 'POST',
+        headers: {
+          'authorisation': this.authorisationToken
+        },
+        body: formData,
+      }).then((response) => response.json())
+
+        .then((responseJson) => {
+          console.log(responseJson)
+          if (responseJson.status === true) {
+            const type = responseJson.data;
+            Alert.alert(responseJson.message);
+            this.setState({ isModalVisible: !this.state.isModalVisible });
+
+            this.setState(
+              {
+                isLoading: false,
+
+              },
+              function () {
+                // this.arrayholder = type.queries;
+              }
+            );
+            this.DashboardDataNewQuery();
+          } else if (responseJson.status === false) {
+            Alert.alert('Error', responseJson.message);
+            this.setState({ isLoading: false });
+
+          }
+        })
+        .catch(error => {
+          this.setState({ isLoading: false });
+        })
+    }
+  }
+
+  DashboardDataNewQuery = async () => {
+    const userIdnewww = await AsyncStorage.getItem('id')
+
+    var params = {
+      'user_id': userIdnewww,
+      'response_type': 'all',
+
+    };
+    console.log('params', params)
+    var formData = new FormData();
+
+    for (var k in params) {
+      formData.append(k, params[k]);
+    }
+
+    fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/dashboard', {
+      method: 'POST',
+      headers: {
+        'authorisation': this.authorisationToken
+      },
+      body: formData,
+    }).then((response) => response.json())
+
+      .then((responseJson) => {
+        console.log(responseJson)
+        if (responseJson.status === true) {
+          const type = responseJson.data;
+
+          this.setState(
+            {
+              isLoading: false,
+              dataSource: type.queries,
+              imgPath: type.imagepath
+              //   total_inbox:type.total
+            },
+            function () {
+              // this.arrayholder = type.queries;
+              this.arrayholder = type.queries
+
+            }
+          );
+
+
+          //Alert.alert(responseJson.message);
+
+        } else if (responseJson.status === false) {
+          Alert.alert('Error', responseJson.message);
+          this.setState({ isLoading: false });
+        }
+      })
+      .catch(error => {
+        this.setState({ isLoading: false });
+        console.log(error);
+      })
+  }
+  showPopover = (val) => {
+    if (this.state.isPopoverVisible == val) {
+      this.setState({ isPopoverVisible: 0 });
+    } else {
+      this.setState({ isPopoverVisible: val });
+    }
+    console.log(val);
+  }
+
+
+
+  CheckDate = (date, endDate) => {
+    if (this.state.date == '') {
+      alert("Please Select Start date");
+
+    }
+    else if (this.state.date_End == '') {
+      alert("Please Select End date");
+    }
+    else if (this.state.date >= this.state.date_End) {
+      alert("End date should be greater than Start date");
+    }
+    else {
+
+      const newData = this.arrayholder.filter(function (item) {
+
+        //applying filter for the inserted text in search bar
+        return item.added_on.substring(0, item.added_on.length - 9) >= date && item.added_on.substring(0, item.added_on.length - 9) <= endDate
+
+      });
+      this.setState({
+        //setting the filtered newData on datasource
+        //After setting the data it will automatically re-render the view
+        dataSource: newData,
+        search: date,
+      });
+
+    }
+
+  }
+
+
+  render() {
+    if (this.state.isLoading) {
+      return (
+        <View style={stylesIndi.container}>
+          <ActivityIndicator
+            visible={this.state.isLoading}
+            size="large"
+            color='#0ea457'
+            style={stylesIndi.activityIndicator} />
+        </View>
+      );
+    }
+    return (
+      <View style={{ flex: 1 }}>
+        <NavigationEvents
+          onDidFocus={this.DashboardDataNewQuery}
+          onWillFocus={() => this.setState({ isLoading: false })}
+
+        />
+
+        <View style={styles.container}>
+          <View style={{
+            flex: 1, justifyContent: 'flex-start',
+            alignItems: 'flex-start', flexDirection: 'column'
+          }}>
+            <Modal transparent={true}
+              animationType={"slide"}
+              isVisible={this.state.isModalVisible}>
+              <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', padding: 10, alignItems: 'center' }}>
+                <Image source={{ uri: this.state.imgPath + this.state.enduser_i }}
+                  style={{
+                    width: 40, height: 40, borderRadius: 150 / 2, marginLeft: 5
+                  }} />
+                <View style={{ flex: 1, flexDirection: 'column' }}>
+                  <Text style={{ color: 'white', padding: 2, fontSize: 15, color: '#000', marginLeft: 10, marginRight: 5 }}>{this.state.query_item}</Text>
+
+                </View>
+                <TouchableOpacity onPress={() => {
+                  this.toggleModal_Close();
+                }}>
+                  <Image source={require('../imgs/close.png')}
+                    style={{
+                      borderRadius: 150 / 2, marginRight: 5, alignSelf: 'center'
+                    }} />
+                </TouchableOpacity >
+              </View>
+              <View style={{ backgroundColor: '#FFFFFF' }}>
+                <TextInput style={styles.input}
+                  underlineColorAndroid="transparent"
+                  placeholder="Enter reason of discard"
+                  autoCapitalize="none"
+                  placeholderTextColor='#C7C7CD'
+                  paddingLeft={10}
+                  multiline={true}
+                  onChangeText={(DiscardReason) => this.setState({ DiscardReason })}
+                />
+
+              </View>
+              <TouchableHighlight onPress={() => {
+                this.Discard_Query();
+              }} style={[styles.buttonContainer, styles.loginButton]}
+              // onPress={this.UserLoginFunction}
+              >
+                <Text style={{ color: 'white', fontSize: 18 }}>Submit</Text>
+              </TouchableHighlight>
+            </Modal>
+          </View>
+
+        </View>
+
+        <View style={{ flex: 1, backgroundColor: '#fff' }}>
+
+          <View style={{ flexDirection: 'row', height: 55, borderColor: '#C8C8C8', borderBottomWidth: 1, padding: 5, justifyContent: 'center' }} >
+
+            <DatePicker
+              style={{ width: "35%", marginRight: 20 }}
+              date={this.state.date} //initial date from state
+              maxDate={new Date()}  //maxDate
+              mode="date" //The enum of date, datetime and time
+              placeholder="Start Date XX-XX-XXXX"
+              format="YYYY-MM-DD"
+              // minDate="01-01-2016"
+              // maxDate="01-01-2019"
+              confirmBtnText="Confirm"
+              cancelBtnText="Cancel"
+              customStyles={{
+                dateIcon: {
+                  width: 0,
+                  height: 0,
+                },
+                dateInput: { borderWidth: 0 }
+              }}
+              onDateChange={(date) => { this.setState({ date: date }) }}
+            />
+
+
+            <DatePicker
+              style={{ width: "35%", marginRight: 20 }}
+
+              date={this.state.date_End} //initial date from state
+              mode="date" //The enum of date, datetime and time
+              placeholder="End Date XX-XX-XXXX"
+              format="YYYY-MM-DD"
+              maxDate={new Date()}  //maxDate
+
+
+              // minDate="01-01-2016"
+              // maxDate="01-01-2019"
+              confirmBtnText="Confirm"
+              cancelBtnText="Cancel"
+              customStyles={{
+                dateIcon: {
+                  width: 0,
+                  height: 0,
+                },
+                dateInput: { borderWidth: 0 }
+              }}
+              onDateChange={(date_End) => { this.setState({ date_End: date_End }) }}
+
+            />
+            <TouchableHighlight underlayColor="#ffffff00"
+              onPress={() => {
+                this.CheckDate(this.state.date, this.state.date_End);
+              }} >
+              <Icon name="calendar" size={35} color="#0ea457" />
+            </TouchableHighlight>
+          </View>
+          {this.state.dataSource.length === 0 ? <View style={{
+            position: 'absolute',
+            top: 0, left: 0,
+            right: 0, bottom: 0,
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}>
+            <Text style={{
+              textAlign: 'center',
+              color: '#999',
+              fontSize: 16,
+              marginTop: '15%'
+            }}>No Query found here</Text>
+
+          </View> : null}
+
+
+          <FlatList
+            data={this.state.dataSource}
+            keyExtractor={(item) => item.id}
+            ItemSeparatorComponent={this.FlatListItemSeparator}
+
+            extraData={this.state}
+            renderItem={({ item }) => (
+              <PopoverContainer >
+                <View style={{ flex: 1 }}>
+                  <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+                  <View style={{ flex: 1, flexDirection: 'column', alignItems: 'center' }}>
+                    <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', marginTop: this.state.isPopoverVisible === item.id ? '3%' : 0 }}>
+                      {item.enduser_image == null ? <Image source={require('../imgs/no_image.jpg')}
+                        style={{ alignSelf: 'center', width: 50, height: 50, borderRadius: 150 / 2, marginLeft: 15 }} /> : <Image source={{ uri: this.state.imgPath + item.enduser_image }} style={{ alignSelf: 'center', width: 50, height: 50, borderRadius: 150 / 2, marginLeft: 15 }} />}
+
+                      <View style={{ flex: 1, height: '100%' }}>
+                        <Text style={{ color: 'white', padding: 5, fontSize: 15, color: '#444', fontWeight: '600', marginLeft: 6, marginRight: 5, marginTop: 8 }}>{item.query}  </Text>
+                        <Text style={{ color: 'white', fontSize: 14, color: '#ACABAB', marginLeft: 10 }}>Category: {item.category_name} </Text>
+                        <Text style={{ color: 'white', paddingTop: 2, paddingBottom: item.status == 2 ? 0 : 10, fontSize: 14, color: '#ACABAB', marginLeft: 10 }}>Ask: {item.added_on} </Text>
+                        {item.status == 2 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingBottom: 15 }}>
+                          <Text style={{ color: 'white', fontSize: 14, color: '#ACABAB', marginLeft: 10, marginTop: 2, paddingLeft: 0 }}>Status:</Text>
+                          <Text style={{ color: 'white', fontSize: 14, color: 'red', marginLeft: 5, marginTop: 2 }}>Discarded</Text>
+                        </View> : null}
+                      </View>
+
+
+                      <View style={styles.container}>
+                        {item.status == 0 ? <Popover placement={this.state.popoverPlacement} isVisible={this.state.isPopoverVisible === item.id} component={() => (
+                          <View style={{ borderColor: 'black', elevation: 5, margin: 2, marginTop: '20%', backgroundColor: '#FFFFFF', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.8, shadowRadius: 2 }} >
+                            <TouchableHighlight underlayColor="#0ea45701" style={{ borderBottomWidth: 1, borderBottomColor: '#ccc', elevation: 0.5 }} onPress={() => this.props.navigation.navigate('AssignExpert', { 'query': item.query, 'enduser_image': item.enduser_image, 'imgPath': this.state.imgPath, 'id': item.id, 'AssigntoMD': 'AssigntoMD' })}>
+                              <Text style={{ backgroundColor: '#fff', padding: 5, color: '#000', fontSize: 15 }} > Assign To MD   </Text>
+                            </TouchableHighlight>
+                            <TouchableHighlight underlayColor="#0ea45701" style={{ borderBottomWidth: 1, borderBottomColor: '#ccc', elevation: 0.5 }} onPress={() => this.props.navigation.navigate('AssignExpert', { 'query': item.query, 'enduser_image': item.enduser_image, 'imgPath': this.state.imgPath, 'id': item.id })}>
+                              <Text style={{ backgroundColor: '#fff', padding: 5, color: '#000', fontSize: 15 }} > Assign To Expert!    </Text>
+                            </TouchableHighlight>
+                            <TouchableOpacity onPress={() => {
+                              this.toggleModal(item.query, item.enduser_image, item.id);
+                            }}>
+                              <Text style={{ backgroundColor: '#FFFFFF', color: 'black', padding: 5, fontSize: 15 }}> Discard  </Text>
+                            </TouchableOpacity>
+                          </View>
+                        )}>
+                          <TouchableOpacity onPress={() => this.showPopover(item.id)}>
+                            <Image source={require('../imgs/dott.png')} style={{ borderRadius: 150 / 2, marginTop: 12, marginRight: 5 }} />
+                          </TouchableOpacity>
+                        </Popover> : null}
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </PopoverContainer>
+
+            )}
+
+
+          />
+
+        </View>
+
+
+
+
+
+      </View>
+
+    )
+
+  }
+}
+
+const stylesIndi = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 70
+  },
+  activityIndicator: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 80
+  }
+})
+
+const stylesSpinner = StyleSheet.create({
+  spinnerTextStyle: {
+    color: '#F5F5F5'
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F5FCFF'
+  },
+  welcome: {
+    fontSize: 20,
+    textAlign: 'center',
+    margin: 10
+  },
+  instructions: {
+    textAlign: 'center',
+    color: '#333333',
+    marginBottom: 5
+  }
+});
+const styless = StyleSheet.create(
+  {
+    MainContainer:
+    {
+
+      alignItems: 'center',
+      margin: 5,
+      paddingTop: (Platform.OS === 'ios') ? 20 : 0
+    }
+
+  });
+
+const styles = StyleSheet.create({
+  container: {
+
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  inputContainer: {
+    borderBottomColor: '#F5FCFF',
+    borderRadius: 3,
+    borderBottomWidth: 1,
+    width: '100%',
+    height: 45,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'flex-start'
+  },
+  inputs: {
+    height: 45,
+    borderBottomColor: '#FFFFFF',
+    textAlign: 'left'
+  },
+  input: {
+    margin: 2,
+    height: 100,
+    borderColor: '#EEEEEE',
+    borderWidth: 1,
+    marginBottom: 30,
+    marginTop: 20,
+    marginLeft: 20,
+    textAlignVertical: 'top',
+    width: '90%',
+    color: 'black'
+  },
+  inputIcon: {
+    width: 30,
+    height: 30,
+    marginLeft: 15,
+    justifyContent: 'flex-start'
+  },
+  buttonContainer: {
+    height: 50,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    borderRadius: 3,
+  },
+  signupButton: {
+    backgroundColor: "#00AD39",
+    justifyContent: 'center',
+  },
+  loginButton: {
+    backgroundColor: "#00AD39",
+    justifyContent: 'center',
+  },
+  signUpText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+
+  },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,   //half radius will make it cirlce,
+    backgroundColor: 'red'
+  },
+  headline: {
+    textAlign: 'center', // <-- the magic
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginTop: 0,
+    width: 200,
+    backgroundColor: 'yellow',
+  }
+});

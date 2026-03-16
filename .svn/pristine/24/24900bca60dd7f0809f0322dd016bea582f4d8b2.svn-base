@@ -1,0 +1,237 @@
+import React from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  TouchableHighlight,
+  Image,
+  ImageBackground,
+  Alert,
+  TouchableOpacity,
+  ActivityIndicator,
+  BackHandler,
+  FlatList,
+  StatusBar
+} from 'react-native';
+import AsyncStorage from '@react-native-community/async-storage';
+
+export default class AdminRespondQuery extends React.Component {
+
+  state = {
+
+    isLoading: true,
+    imgPath: ''
+
+  }
+  static navigationOptions = (navigation) => ({
+    title: 'Respond',
+    headerStyle: {
+      backgroundColor: '#0ea457',
+    },
+    headerTitleStyle: {
+      color: '#fff'
+    },
+    headerTintColor: '#fff',
+    headerTitleAlign: 'center',
+    headerRight: () =>
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', bottom: 15 }}>
+          <Image source={require('../imgs/inbox_icon.png')} style={{ marginRight: 10 }} />
+        </View>
+        <View style={{ position: 'absolute', right: 10, bottom: 20, alignSelf: 'flex-end', borderRadius: 15, backgroundColor: 'red', width: 18, height: 18 }}>
+          <Text style={{ color: '#FFFFFF', fontSize: 12, textAlign: 'center', fontWeight: 'bold' }}> 2 </Text>
+        </View>
+      </View>
+    ,
+  });
+
+  componentWillMount() {
+    BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    this.DashboardDataRespond();
+
+  }
+
+  componentWillUnmount() {
+    BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+  }
+
+  handleBackButtonClick() {
+    console.log("hello_props", this.props);
+    this.props.navigation.goBack(null);
+    // BackHandler.exitApp();
+    return true;
+  }
+
+  constructor() {
+    super();
+    this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+  }
+
+
+  FlatListItemSeparator = () => {
+    return (
+      <View
+        style={{
+          height: 0.3,
+          width: '100%',
+          backgroundColor: '#080808',
+
+        }}
+      />
+    );
+  }
+  DashboardDataRespond = async () => {
+    const userIdnewww = await AsyncStorage.getItem('id')
+
+    var params = {
+      'user_id': userIdnewww,
+      'response_type': 'in_progress_query',
+
+    };
+
+    console.log('params', params)
+
+    var formData = new FormData();
+
+    for (var k in params) {
+      formData.append(k, params[k]);
+    }
+
+    fetch('http://grcgreentip.com/api/v1/users/dashboard', {
+      method: 'POST',
+      headers: {
+        'authorisation': this.authorisationToken
+      },
+      body: formData,
+    }).then((response) => response.json())
+
+      .then((responseJson) => {
+        console.log(responseJson)
+        if (responseJson.status === true) {
+          const type = responseJson.data;
+
+          this.setState(
+            {
+              isLoading: false,
+              dataSource: type.queries,
+              imgPath: type.imagepath
+            },
+            function () {
+              // this.arrayholder = type.queries;
+            }
+          );
+
+
+          //Alert.alert(responseJson.message);
+
+        } else if (responseJson.status === false) {
+          Alert.alert('Error', responseJson.message);
+        }
+      })
+      .catch(error => {
+        this.setState({ loader: false });
+        console.log(error);
+      })
+
+  }
+
+
+  render() {
+
+    if (this.state.isLoading) {
+      return (
+        <View style={stylesIndi.container}>
+          <ActivityIndicator
+            size="large"
+            color='#0ea457'
+            style={stylesIndi.activityIndicator} />
+        </View>
+      );
+    }
+    return (
+      <View style={{ flex: 1 }}>
+        <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+        <FlatList
+          data={this.state.dataSource}
+          ItemSeparatorComponent={this.FlatListItemSeparator}
+          //Item Separator View
+          renderItem={({ item }) => (
+            <View style={{ flex: 0 }}>
+              <TouchableOpacity onPress={() => this.props.navigation.navigate('RespondAnswer')}>
+                <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', marginBottom: 2 }}>
+                  <Image source={{ uri: this.state.imgPath + item.user_image }} style={{ width: 40, height: 40, borderRadius: 150 / 2, marginTop: 10, marginLeft: 15 }} />
+                  <View style={{ flex: 1, height: '100%' }}>
+                    <Text style={{ color: 'white', padding: 5, fontSize: 15, color: '#3C3C3C', marginLeft: 10, marginRight: 5, marginTop: 8 }}>{item.question}  </Text>
+                    <Text style={{ color: 'white', fontSize: 14, color: '#ACABAB', marginLeft: 10 }}> Category:{item.category_name} </Text>
+                    <Text style={{ color: 'white', paddingTop: 5, paddingBottom: 5, fontSize: 14, color: '#ACABAB', marginLeft: 10 }}> Ask:{item.asked_date} </Text>
+                  </View>
+                  <Image source={require('../imgs/forwardArr.png')} style={{ borderRadius: 150 / 2, marginTop: 40, marginRight: 5 }} />
+                </View>
+              </TouchableOpacity>
+            </View>
+
+
+          )}
+
+          enableEmptySections={true}
+          keyExtractor={(item, index) => index.toString()}
+        />
+
+      </View>
+    );
+  }
+}
+
+
+
+const stylesIndi = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 70
+  },
+  activityIndicator: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 80
+  }
+})
+
+const styless = StyleSheet.create(
+  {
+    MainContainer:
+    {
+
+      alignItems: 'center',
+      margin: 5,
+      paddingTop: (Platform.OS === 'ios') ? 20 : 0
+    }
+
+  });
+
+const styles = StyleSheet.create({
+  container: {
+
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,   //half radius will make it cirlce,
+    backgroundColor: 'red'
+  },
+  headline: {
+    textAlign: 'center', // <-- the magic
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginTop: 0,
+    width: 200,
+    backgroundColor: 'yellow',
+  }
+});

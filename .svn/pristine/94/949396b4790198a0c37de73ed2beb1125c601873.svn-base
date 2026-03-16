@@ -1,0 +1,639 @@
+import React, { Component } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TextInput,
+    Button,
+    TouchableOpacity,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    Icon,
+    tintColor,
+    ScrollView,
+    StatusBar,
+    FlatList,
+    ActivityIndicator,
+    Platform,
+    checked,
+    width,
+    checkedEmail
+} from 'react-native';
+import { Checkbox } from 'react-native-paper';
+import Modal from 'react-native-modal';
+import { SearchBar } from 'react-native-elements';
+const iconWallet = require("../imgs/close.png");
+const iconChecked = require("../imgs/check.png");
+
+export default class BulkEmail extends Component {
+
+
+    static navigationOptions = {
+
+
+        title: 'Bulk Email',
+        headerStyle: {
+            backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+
+        headerTitleStyle: {
+            fontSize: 20,
+        },
+    };
+
+    constructor(props) {
+        super(props);
+        //setting default state
+        this.state = { isLoading: true, search: '' };
+        this.arrayholder = [];
+        this.state = {
+            indexChecked: '0'
+        };
+    }
+
+
+    state = {
+        checked: false,
+        termsAccepted: false,
+        checkedEmail: false,
+        isVisible: false, //state of modal default false
+        isModalVisible: false,
+
+    };
+
+
+
+    toggleModal = () => {
+        this.setState({ isModalVisible: !this.state.isModalVisible });
+    };
+
+    componentDidMount() {
+        return fetch('http://grcgreentip.com/api/v1/common/all_categories')
+            .then(response => response.json())
+            .then(responseJson => {
+                this.setState(
+                    {
+                        isLoading: false,
+                        dataSource: responseJson.data,
+                    },
+                    function () {
+                        this.arrayholder = responseJson.data;
+                    }
+                );
+            })
+            .catch(error => {
+                console.error(error);
+            });
+    }
+    search = text => {
+        console.log(text);
+    };
+    clear = () => {
+        this.search.clear();
+    };
+    SearchFilterFunction(text) {
+        //passing the inserted text in textinput
+        const newData = this.arrayholder.filter(function (item) {
+            //applying filter for the inserted text in search bar
+            const itemData = item.name ? item.name.toUpperCase() : ''.toUpperCase();
+            const textData = text.toUpperCase();
+            return itemData.indexOf(textData) > -1;
+        });
+        this.setState({
+            //setting the filtered newData on datasource
+            //After setting the data it will automatically re-render the view
+            dataSource: newData,
+            search: text,
+        });
+    }
+    ListViewItemSeparator = () => {
+        //Item sparator view
+        return (
+            <View
+                style={{
+                    height: 0.3,
+                    width: '100%',
+                    backgroundColor: '#080808',
+                }}
+            />
+        );
+    };
+
+
+
+
+    render() {
+        const { checked } = this.state;
+        const { checkedEmail } = this.state;
+
+        return (
+
+            <View style={{ flex: 1, backgroundColor: 'white' }}>
+
+                <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+
+                <View>
+                    <Text style={{ backgroundColor: '#F4F4F4', padding: 10, paddingLeft: 25, fontSize: 18 }}>Send to</Text>
+                </View>
+
+                <View style={{ flexDirection: 'column' }}>
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 20 }}>
+
+                        <Checkbox
+
+
+                        />
+                        <Text style={{ fontSize: 12 }}> Experts</Text>
+
+                        <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'center', flex: 1 }}>
+                            <Checkbox
+
+                            />
+                            <Text style={{ fontSize: 12 }}>Users</Text>
+
+                        </View>
+                    </View>
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 20 }}>
+
+                        <Checkbox
+                            status={checked ? 'checked' : 'unchecked'}
+                            onPress={() => { this.setState({ checked: !checked }); }}
+                        />
+                        <Text style={{ fontSize: 12 }}> Industrial Category</Text>
+
+
+                        <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'center', flex: 1, marginRight: 20 }}>
+                            <Checkbox
+                                status={checkedEmail ? 'checked' : 'unchecked'}
+                                onPress={() => { this.setState({ checkedEmail: !checkedEmail }); }}
+
+                            />
+                            <Text style={{ fontSize: 12 }}>Only Email id</Text>
+
+                        </View>
+
+
+
+                    </View>
+
+                    {
+
+                        this.state.checkedEmail ?
+                            <View>
+
+
+                                <View style={{
+                                    flexDirection: 'row', borderRadius: 1,
+                                    borderStyle: 'dashed',
+                                    borderWidth: 1,
+                                    borderColor: '#62D5A8',
+                                    marginTop: 20,
+                                    alignItems: 'center',
+                                    marginLeft: 20, marginRight: 20
+
+                                }}>
+
+                                    <Text style={{ fontSize: 15, textAlign: 'center', padding: 15 }}>Add email address </Text>
+
+
+                                    <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', padding: 8 }}>
+                                        <Image source={require('../imgs/upload_docc.png')} style={{}} />
+                                    </View>
+
+                                </View>
+
+                                <Text style={{ fontSize: 12, color: '#CFCFCF', alignContent: 'flex-start', marginLeft: 20, marginRight: 20, marginTop: 5 }}>Add multiple email address </Text>
+                            </View>
+
+
+                            : null
+
+
+                    }
+
+
+
+                    {
+
+                        this.state.checked ?
+                            <View>
+
+
+                                <View style={{
+                                    flexDirection: 'row', borderRadius: 1,
+                                    borderStyle: 'dashed',
+                                    borderWidth: 1,
+                                    borderColor: '#62D5A8',
+                                    marginTop: 20,
+                                    alignItems: 'center',
+                                    marginLeft: 20, marginRight: 20
+
+                                }}>
+
+                                    <Text style={{ fontSize: 15, textAlign: 'center', padding: 20 }}>Add multiple Industrial Category </Text>
+
+                                    <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', padding: 12 }}>
+                                        <TouchableOpacity onPress={this.toggleModal}>
+
+                                            <Image source={require('../imgs/upload_docc.png')} style={{}} />
+                                        </TouchableOpacity>
+
+                                    </View>
+
+                                </View>
+                            </View>
+
+
+                            : null
+
+
+                    }
+
+
+                    <TextInput
+                        style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 20, marginRight: 20, marginTop: 30 }}
+                        // Adding hint in TextInput using Placeholder option.
+                        placeholder="Subject"
+                        // Making the Under line Transparent.
+                        underlineColorAndroid="transparent"
+                        placeholderTextColor="#000"
+                        paddingLeft={10}
+                        fontSize={15}
+
+
+
+                    />
+
+                    <TextInput
+                        style={{
+                            height: "32%", width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 20, marginRight: 20, marginTop: 20, textAlignVertical: 'top', color: '#000',
+                        }}
+                        // Adding hint in TextInput using Placeholder option.
+                        placeholder="Enter message here..."
+                        // Making the Under line Transparent.
+                        underlineColorAndroid="transparent"
+                        placeholderTextColor="#000"
+                        paddingLeft={10}
+                        fontSize={15}
+
+
+
+
+                    />
+
+                    <View>
+                        <Text style={{ backgroundColor: '#F4F4F4', padding: 10, paddingLeft: 25, fontSize: 18, marginTop: 20 }}>Upload file</Text>
+                    </View>
+
+
+
+                    <View style={{
+                        flexDirection: 'row', borderRadius: 1,
+                        borderStyle: 'dashed',
+                        borderWidth: 1,
+                        borderColor: '#62D5A8',
+                        marginTop: 20,
+                        alignItems: 'center',
+                        marginLeft: 20, marginRight: 20
+
+                    }}>
+
+                        <Text style={{ fontSize: 15, textAlign: 'center', padding: 20 }}>File name </Text>
+
+
+                        <View style={{ position: 'absolute', right: 10, alignSelf: 'flex-end', padding: 12 }}>
+                            <Image source={require('../imgs/upload_docc.png')} style={{}} />
+                        </View>
+
+                    </View>
+
+                </View>
+
+                <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+                        <TouchableOpacity
+                            style={{
+                                width: '100%', height: 55, backgroundColor: '#0ea457',
+                                alignItems: 'center', justifyContent: 'center'
+                            }}
+                        >
+                            <Text style={{ color: 'white', fontSize: 20 }}>Send</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                </View>
+
+
+                <View style={{
+                    justifyContent: 'flex-start',
+                    alignItems: 'flex-start'
+                }}>
+                    <View style={{ flex: 1, height: '100%', justifyContent: 'flex-start', alignItems: 'flex-start', flexDirection: 'column' }}>
+                        <Modal style={{ margin: 0 }} isVisible={this.state.isModalVisible}>
+                            <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+                                <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', marginBottom: 2 }}>
+                                    <View style={{ flex: 1, height: '100%' }}>
+                                        <Text style={{ color: 'white', marginTop: 5, fontSize: 22, color: 'black', alignItems: 'center', alignSelf: 'center' }}>Add category</Text>
+                                    </View>
+
+                                    <TouchableOpacity onPress={this.toggleModal}>
+                                        <Image source={require('../imgs/close.png')} style={{ borderRadius: 150 / 2, marginTop: 10, alignSelf: 'flex-end', padding: 5, marginRight: 5 }} />
+                                    </TouchableOpacity>
+                                </View>
+
+                                <View style={stylessssss.container}>
+
+                                    <View style={stylessssss.SectionStyle}>
+
+
+
+
+                                        <TextInput
+                                            style={{ flex: 1, marginLeft: 10 }}
+                                            onChangeText={text => this.SearchFilterFunction(text)}
+                                            value={this.state.search}
+                                            onClear={text => this.SearchFilterFunction('')}
+                                            underlineColorAndroid="transparent"
+                                            placeholder={'Search Category'}
+                                        />
+
+                                        <Image
+                                            source={require('../imgs/search.png')}
+                                            style={stylessssss.ImageStyle}
+
+
+                                        />
+
+                                    </View>
+
+                                </View>
+
+                                <View style={styles.viewStyle}>
+                                    <FlatList
+                                        data={this.state.dataSource}
+                                        keyExtractor={(item) => item.id}
+                                        extraData={this.state}
+                                        ItemSeparatorComponent={this.ListViewItemSeparator}
+                                        //Item Separator View
+                                        renderItem={({ item }) => (
+
+
+                                            // Single Comes here which will be repeatative for the FlatListItems
+
+
+
+
+                                            <View style={{ flex: 1, flexDirection: 'column' }}>
+
+                                                <View style={{
+                                                    position: 'relative',
+                                                    flexDirection: 'row',
+                                                    backgroundColor: '#fff',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'flex-start',
+                                                    margin: 10,
+                                                    height: 40,
+                                                    paddingHorizontal: 10
+                                                }}>
+                                                    <TouchableHighlight
+                                                        style={{
+                                                            justifyContent: 'flex-start',
+                                                            alignContent: 'center',
+                                                            borderRadius: 5,
+                                                            paddingLeft: 10,
+                                                        }}
+                                                        underlayColor="transparent"
+                                                        onPress={() => this.setState({ indexChecked: item.id })}
+                                                    >
+                                                        <View style={{
+                                                            justifyContent: 'space-between',
+                                                            alignItems: 'center',
+                                                            height: '100%',
+                                                            flexDirection: 'row'
+                                                        }}>
+                                                            <Text style={{
+                                                                lineHeight: 40,
+                                                                color: 'black'
+                                                            }}>{item.name}</Text>
+
+                                                            {this.state.indexChecked === item.id && <Image source={iconChecked} style={{marginRight: 20}} />}
+                                                        </View>
+                                                    </TouchableHighlight>
+                                                </View>
+
+
+
+
+
+
+
+                                            </View>
+
+
+
+
+                                        )}
+
+                                        enableEmptySections={true}
+                                        style={{ marginTop: 10 }}
+                                    />
+
+                                    <TouchableHighlight style={[stylesssss.buttonContainer, stylesssss.loginButton]}
+                                    //  onPress={()=>this.props.navigation.navigate('NewQuery')}
+                                    >
+                                        <Text style={stylesssss.loginText}>Add</Text>
+                                    </TouchableHighlight>
+                                </View>
+
+
+
+                            </View>
+                        </Modal>
+                    </View>
+                </View>
+
+            </View>
+
+
+
+        )
+
+
+    }
+
+
+
+}
+
+
+
+const stylessssss = StyleSheet.create({
+
+    container: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FFFFFF',
+        marginTop: 10
+    },
+
+    SectionStyle: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        borderWidth: .5,
+        borderColor: '#000',
+        height: 50,
+        borderRadius: 5,
+        marginLeft: 10,
+        marginRight: 10,
+        marginTop: 10,
+        margin: 5
+    },
+
+    ImageStyle: {
+        padding: 10,
+        margin: 5,
+        height: 25,
+        width: 25,
+        marginRight: 5,
+        resizeMode: 'stretch',
+        alignItems: 'center'
+    },
+
+});
+
+
+const styles = StyleSheet.create({
+    viewStyle: {
+        justifyContent: 'center',
+        flex: 1,
+        padding: 10,
+        backgroundColor: '#FFFFFF'
+    },
+    textStyle: {
+        padding: 10,
+    },
+    ImageStyle: {
+        padding: 5,
+        margin: 5,
+        height: 18,
+        marginLeft: 12,
+        width: 18,
+        resizeMode: 'stretch',
+        alignItems: 'flex-start'
+    },
+    searchIcon: {
+        padding: 10,
+    },
+    textInputStyle: {
+        height: 50,
+        borderWidth: 1,
+        paddingLeft: 10,
+        borderColor: '#C2C2C2',
+        backgroundColor: '#ffffff',
+    },
+});
+
+const styless = StyleSheet.create(
+    {
+        MainContainer:
+        {
+
+            alignItems: 'center',
+            margin: 5,
+            paddingTop: (Platform.OS === 'ios') ? 20 : 0
+        }
+
+    });
+
+
+
+
+const stylesssss = StyleSheet.create({
+    container: {
+
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+    },
+    inputContainer: {
+        borderBottomColor: '#F5FCFF',
+        borderRadius: 3,
+        borderBottomWidth: 1,
+        width: '90%',
+        height: 45,
+        marginBottom: 20,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    inputs: {
+        height: 45,
+        marginLeft: 16,
+        borderBottomColor: '#FFFFFF',
+        flex: 1,
+        textAlign: 'left'
+    },
+    input: {
+        margin: 5,
+        height: 100,
+        borderColor: '#F4F4F4',
+        borderWidth: 1,
+        marginBottom: 10,
+        textAlignVertical: 'top',
+    },
+    inputIcon: {
+        width: 30,
+        height: 30,
+        marginLeft: 15,
+        justifyContent: 'center'
+    },
+    buttonContainer: {
+        height: 55,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        borderRadius: 3,
+    },
+    signupButton: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+    },
+    loginButton: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+    },
+    signUpText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+
+    },
+    circle: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,   //half radius will make it cirlce,
+        backgroundColor: 'red'
+    },
+    headline: {
+        textAlign: 'center', // <-- the magic
+        fontWeight: 'bold',
+        fontSize: 18,
+        marginTop: 0,
+        width: 200,
+        backgroundColor: 'yellow',
+    },
+    loginText: {
+        color: 'white',
+        fontSize: 18,
+
+
+    }
+});

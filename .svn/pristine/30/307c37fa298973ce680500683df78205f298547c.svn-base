@@ -1,0 +1,229 @@
+import React from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TextInput,
+    Button,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    TouchableOpacity,
+    ActivityIndicator,
+    StatusBar,
+    BackHandler
+} from 'react-native';
+import { TextInputLayout } from 'rn-textinputlayout';
+import AsyncStorage from '@react-native-community/async-storage';
+
+export default class ChangePassword extends React.Component {
+    static navigationOptions = {
+        title: 'Change Password',
+        headerStyle: {
+            backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+
+        headerTitleStyle: {
+            fontSize: 20,
+        },
+    };
+
+    constructor(props) {
+        super(props);
+        this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+        console.log("constructor props", props);
+        this.state = {
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: ''
+        }
+    }
+
+    componentWillMount() {
+        BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    componentWillUnmount() {
+        BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    handleBackButtonClick() {
+        console.log("hello_props", this.props);
+        this.props.navigation.goBack(null);
+        // BackHandler.exitApp();
+        return true;
+    }
+
+    validate_field = () => {
+        const { oldPassword, newPassword, confirmPassword } = this.state;
+        const reg = '^[a-zA-Z0-9]+$';
+        const name_ = /^[a-zA-Z]+$/;
+
+
+        if (oldPassword === '') {
+            alert("Old Password must be between 8 and 30.")
+            return false
+        }
+        else if (oldPassword.length < 6 || oldPassword.length > 30) {
+            alert("The Password must be between 8 and 30.")
+            return false
+        }
+        else if (newPassword === '') {
+            alert("The Password must be between 8 and 30.")
+            return false
+        }
+        else if (newPassword.length < 6 || newPassword.length > 30) {
+            alert("The Password must be between 8 and 30.")
+            return false
+        }
+        else if (confirmPassword === '') {
+            alert("The Confirm Password must be between 8 and 30.")
+            return false
+        }
+        else if (confirmPassword.length < 6 || confirmPassword.length > 30) {
+            alert("The Confirm Password must be between 8 and 30.")
+            return false
+        }
+        else if (newPassword != confirmPassword) {
+            alert("Whoops! Old Password does not match.")
+            return false
+        }
+        return true
+    }
+
+    forgotPass = async () => {
+        if (this.validate_field()) {
+            const userIdnewww = await AsyncStorage.getItem('id')
+            const { oldPassword, newPassword } = this.state;
+
+            var params = {
+                'old_password': oldPassword,
+                'new_password': newPassword,
+                'user_id': userIdnewww,
+            };
+            console.log('params', params)
+            var formData = new FormData();
+
+            for (var k in params) {
+                formData.append(k, params[k]);
+            }
+            //console.log(JSON.stringify(formData));
+            fetch('http://grcgreentip.com/api/v1/users/changePassword', {
+                method: 'POST',
+                body: formData,
+            }).then((response) => response.json())
+                .then(async (responseJson) => {
+                    // If server response message same as Data Matched
+                    console.log(responseJson);
+                    if (responseJson.status == true) {
+                        Alert.alert('Success', 'Password has been reset successfully Please check your mail for new password');
+                        await AsyncStorage.removeItem('role_type');
+                        this.props.navigation.navigate('Login');
+                    } else {
+                        Alert.alert('Error', responseJson.message);
+                    }
+                }
+                ).catch((error) => {
+                    Alert.alert('Error', error);
+                });
+        }
+    }
+
+    render() {
+        return (
+            <View style={{ flex: 1, backgroundColor: '#fff' }}>
+                <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+                <View style={styles.container}>
+                    <View style={{}}>
+                        <TextInput
+                            style={{ height: 45, color: 'black', width: "90%", borderColor: '#ccc', borderWidth: 1, marginLeft: 20, marginRight: 20, marginTop: 40 }}
+                            placeholder="Old Password"
+                            underlineColorAndroid="transparent"
+                            placeholderTextColor='#C7C7CD'
+                            paddingLeft={10}
+                            fontSize={15}
+                            secureTextEntry={true}
+                            minLength={8}
+                            onChangeText={(oldPassword) => this.setState({ oldPassword })}
+                        />
+
+                        <TextInput
+                            style={{ height: 45, color: 'black', width: "90%", borderColor: '#ccc', borderWidth: 1, marginLeft: 20, marginRight: 20, marginTop: 20 }}
+                            placeholder="New Password"
+                            underlineColorAndroid="transparent"
+                            placeholderTextColor='#C7C7CD'
+                                                        paddingLeft={10}
+                            fontSize={15}
+                            secureTextEntry={true}
+                            minLength={8}
+                            onChangeText={(newPassword) => this.setState({ newPassword })}
+                        />
+
+                        <TextInput
+                            style={{ height: 45, color: 'black', width: "90%", borderColor: '#ccc', borderWidth: 1, marginLeft: 20, marginRight: 20, marginTop: 20 }}
+                            placeholder="Confirm New Password"
+                            underlineColorAndroid="transparent"
+                            placeholderTextColor='#C7C7CD'                            
+                            paddingLeft={10}
+                            fontSize={15}
+                            secureTextEntry={true}
+                            minLength={8}
+                            onChangeText={(confirmPassword) => this.setState({ confirmPassword })}
+                        />
+                        {/* <TextInputLayout style={{ marginHorizontal: 36 }}>
+                            <TextInput style={{ fontSize: 16, height: 40}} placeholder={'Old Password'} onChangeText={(oldPassword) => this.setState({oldPassword})}/>
+                        </TextInputLayout> */}
+                        {/* <TextInputLayout style={{ marginHorizontal: 36 }}>
+                            <TextInput style={{ fontSize: 16, height: 40}} placeholder={'New Password'} onChangeText={(newPassword) => this.setState({newPassword})}/>
+                        </TextInputLayout>
+                        <TextInputLayout style={{ marginHorizontal: 36 }}>
+                            <TextInput style={{ fontSize: 16, height: 40}} placeholder={'Confirm New Password'} onChangeText={(confirmPassword) => this.setState({confirmPassword})}/>
+                        </TextInputLayout> */}
+                    </View>
+
+                    <View style={{ justifyContent: "center", alignItems: "center" }}>
+                        {this.state.isLoading && <ActivityIndicator size="large" color={"#00AD39"} />}
+                    </View>
+
+                    <TouchableHighlight style={[styles.buttonContainer, styles.forgotButton]} underlayColor="#ffffff00" onPress={() => this.forgotPass()}>
+                        <Text style={styles.forgotText}>CHANGE PASSWORD</Text>
+                    </TouchableHighlight>
+                </View>
+            </View>
+        );
+    }
+};
+
+const styles = StyleSheet.create({
+    logoImg: {
+        width: 70 + '%',
+        height: 20 + '%',
+        marginTop: 15 + '%',
+        marginBottom: 5 + '%',
+        marginLeft: 15.5 + '%'
+    },
+    buttonContainer: {
+        height: 45,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 10,
+        width: '90%',
+        marginLeft: 20,
+        borderRadius: 3,
+    },
+    forgotButton: {
+        backgroundColor: "#0ea457",
+        marginTop: 30,
+        justifyContent: 'center',
+    },
+    forgotText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+
+    }
+});

@@ -1,0 +1,449 @@
+import React, { Component } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  TouchableOpacity,
+  TouchableHighlight,
+  Image,
+  ImageBackground,
+  Alert,
+  Icon,
+  StatusBar,
+  ScrollView,
+  tintColor,
+  BackHandler,
+  FlatList, ActivityIndicator
+} from 'react-native';
+import styles_ from './styles'
+import { Popover, PopoverContainer } from 'react-native-simple-popover';
+import Modal from 'react-native-modal';
+import AsyncStorage from '@react-native-community/async-storage';
+import { NavigationEvents } from "react-navigation";
+export default class All_Query extends Component {
+
+  static navigationOptions = ({ navigation }) => {
+    const All_Query = navigation.getParam('All_Query');
+    return {
+      title: 'All Query',
+      headerStyle: {
+        backgroundColor: '#0ea457',
+      },
+      headerTintColor: '#FFFFFF',
+      headerTitleAlign: 'center',
+
+      headerTitleStyle: {
+        fontSize: 20,
+
+      },
+      headerRight: (
+        <View style={styles_.View_v1_all}>
+          <View style={styles_.View_v2_all}>
+            <Image source={require('../imgs/inbox_icon.png')} style={styles_.View_v3_all} />
+          </View>
+          <View style={styles_.View_v4_all}>
+            <Text style={styles_.query_count_all}>{All_Query}</Text>
+          </View>
+        </View>
+      )
+    }
+  }
+  constructor(props) {
+    super(props);
+    this.toggleModal = this.toggleModal.bind(this);
+    this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+    this.state = {
+      isVisible: false, //state of modal default false
+      isPopoverVisible: 0,
+      showPop: false,
+      popoverPlacement: 'left',
+      isModalVisible: false,
+      isModalVisible_Answer: false,
+      isLoading: true,
+      spinner: true,
+      imgPath: '',
+      query_item: '',
+      enduser_i: '',
+      id: '',
+      DiscardReason: '',
+
+      question_Answer: '',
+      query_id_Answer: '',
+      user_image_Answer: '',
+      category_name_Answer: '',
+      added_on_Answer: '',
+      expert_name: '',
+      answer_date: '',
+      answer: ''
+    }
+
+  }
+
+
+  toggleModal_Close = () => {
+    this.setState({ isModalVisible: !this.state.isModalVisible });
+
+  };
+
+  toggleModal_Close_Answer = () => {
+    this.setState({ isModalVisible_Answer: !this.state.isModalVisible_Answer });
+
+  };
+  toggleModal_Answer = (question_Answer, category_name_Answer, added_on_Answer, user_image_Answer, query_id_Answer, expert_name, answer_date, answer) => {
+    this.setState({ isModalVisible_Answer: !this.state.isModalVisible_Answer, question_Answer: question_Answer });
+    this.setState({ user_image_Answer: user_image_Answer });
+    this.setState({ query_id_Answer: query_id_Answer });
+    this.setState({ category_name_Answer: category_name_Answer });
+    this.setState({ added_on_Answer: added_on_Answer });
+    this.setState({ expert_name: expert_name });
+    this.setState({ answer_date: answer_date });
+    this.setState({ answer: answer });
+
+
+  };
+
+  toggleModal = (query, enduser_image, id) => {
+    console.log('enduser_image', enduser_image)
+    this.setState({ isModalVisible: !this.state.isModalVisible, query_item: query });
+    this.setState({ enduser_i: enduser_image });
+    this.setState({ id: id });
+  };
+
+
+  componentWillMount() {
+    BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    this.DashboardDataNewQuery();
+
+  }
+
+  componentWillUnmount() {
+    BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+  }
+
+  handleBackButtonClick() {
+    console.log("hello_props", this.props);
+    this.props.navigation.goBack(null);
+    // BackHandler.exitApp();
+    return true;
+  }
+
+  FlatListItemSeparator = () => {
+    return (
+      <View
+        style={{
+          height: 1,
+          width: '100%',
+          backgroundColor: '#ccc',
+        }}
+      />
+    );
+  }
+
+  validate_field = () => {
+    const { DiscardReason } = this.state;
+
+    if (DiscardReason == "") {
+      alert("Enter Valid Discard Reason")
+      return false
+    }
+    return true
+  }
+
+  Discard_Query = async () => {
+    if (this.validate_field()) {
+      this.setState({ isLoading: true });
+      const user_id = await AsyncStorage.getItem('id')
+      var params = {
+        'query_id': this.state.id,
+        'user_id': user_id,
+      };
+
+      console.log('params', params)
+      var formData = new FormData();
+
+      for (var k in params) {
+        formData.append(k, params[k]);
+      }
+
+      
+      fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/discard_query', {
+        method: 'POST',
+        headers: {
+          'authorisation': this.authorisationToken
+        },
+        body: formData,
+      }).then((response) => response.json())
+
+        .then((responseJson) => {
+          console.log(responseJson)
+          if (responseJson.status === true) {
+            const type = responseJson.data;
+            Alert.alert(responseJson.message);
+            this.setState({ isModalVisible: !this.state.isModalVisible });
+
+            this.setState(
+              {
+                isLoading: false,
+
+              },
+              function () {
+                // this.arrayholder = type.queries;
+              }
+            );
+            this.DashboardDataNewQuery();
+          } else if (responseJson.status === false) {
+            Alert.alert('Error', responseJson.message);
+            this.setState({ isLoading: false });
+
+          }
+        })
+        .catch(error => {
+          this.setState({ isLoading: false });
+        })
+    }
+  }
+
+  DashboardDataNewQuery = async () => {
+    const userIdnewww = await AsyncStorage.getItem('id')
+    var params = {
+      'user_id': userIdnewww,
+      'response_type': 'all',
+    };
+    console.log('params', params)
+    var formData = new FormData();
+
+    for (var k in params) {
+      formData.append(k, params[k]);
+    }
+
+    fetch('http://demo.triazinesoft.com/greentip_test/api/v1/users/dashboard', {
+      method: 'POST',
+      headers: {
+        'authorisation': this.authorisationToken
+      },
+      body: formData,
+    }).then((response) => response.json())
+
+      .then((responseJson) => {
+        console.log(responseJson)
+        if (responseJson.status === true) {
+          const type = responseJson.data;
+
+          this.setState(
+            {
+              isLoading: false,
+              dataSource: type.queries,
+              imgPath: type.imagepath
+              //   total_inbox:type.total
+            },
+            function () {
+              // this.arrayholder = type.queries;
+            }
+          );
+
+
+          //Alert.alert(responseJson.message);
+
+        } else if (responseJson.status === false) {
+          Alert.alert('Error', responseJson.message);
+          this.setState({ isLoading: false });
+        }
+      })
+      .catch(error => {
+        this.setState({ isLoading: false });
+        console.log(error);
+      })
+  }
+  showPopover = (val) => {
+    if (this.state.isPopoverVisible == val) {
+      this.setState({ isPopoverVisible: 0 });
+    } else {
+      this.setState({ isPopoverVisible: val });
+    }
+    console.log(val);
+  }
+  render() {
+    if (this.state.isLoading) {
+      return (
+        <View style={styles_.stylesIndi_container_all}>
+          <ActivityIndicator
+            visible={this.state.isLoading}
+            size="large"
+            color='#0ea457'
+            style={styles_.stylesIndi_activityIndicator_all} />
+        </View>
+      );
+    }
+    return (
+
+
+      <View style={{ flex: 1 }}>
+        <NavigationEvents
+          onDidFocus={this.DashboardDataNewQuery}
+          onWillFocus={() => this.setState({ isLoading: false })}
+
+        />
+
+        <View style={styles_.container_all}>
+
+          <View style={styles_.View_v5_all}>
+            <Modal style={styles_.margin} isVisible={this.state.isModalVisible_Answer}>
+              <View style={styles_.View_v6_all}>
+                <View style={styles_.View_v7_all}>
+                  <Image source={{ uri: this.state.imgPath + this.state.user_image_Answer }} style={styles_.image_all} />
+                  <View style={styles_.View_v8_all}>
+                    <Text style={styles_.q_answer_all}>{this.state.question_Answer}</Text>
+
+                    <Text style={styles_.cat_name_all}>Category: {this.state.category_name_Answer}</Text>
+                    <Text style={styles_.ask_all}>Ask: {this.state.added_on_Answer}</Text>
+                  </View>
+                  <TouchableOpacity onPress={() => { this.toggleModal_Close_Answer(); }}>
+                    <Image source={require('../imgs/close.png')} style={styles_.close_image__all} />
+                  </TouchableOpacity>
+                </View>
+                <View>
+                  <Text style={styles_.ans_tv_all}>Answer</Text>
+                </View>
+                <View style={styles_.View_v9_all}>
+                  <View style={styles_.View_v1_all}>
+                    <Image source={{ uri: this.state.imgPath + this.state.user_image_Answer }} style={styles_.image_list_all} />
+                    <View style={styles_.View_v8_all}>
+
+                      <Text style={styles_.expert_name_all}>{this.state.expert_name}</Text>
+                      <Text style={styles_.answer_date_all}> {this.state.answer_date} </Text>
+                    </View>
+                  </View>
+                  <View style={styles_.View_v10_all} >
+                    <ScrollView>
+                      <Text style={styles_.View_v11_tv_all}>{this.state.answer}</Text>
+                    </ScrollView>
+                  </View>
+
+                </View>
+
+              </View>
+
+            </Modal>
+          </View>
+
+
+          <View style={styles_.View_v12_all}>
+            <Modal transparent={true}
+              animationType={"slide"}
+              isVisible={this.state.isModalVisible}>
+              <View style={styles_.View_v13_all}>
+                <Image source={{ uri: this.state.imgPath + this.state.enduser_i }}
+                  style={styles_.end_image_all} />
+                <View style={styles_.View_v14_all}>
+                  <Text style={styles_.query_item_all}>{this.state.query_item}</Text>
+
+                </View>
+                <TouchableOpacity onPress={() => {
+                  this.toggleModal_Close();
+                }}>
+                  <Image source={require('../imgs/close.png')}
+                    style={styles_.close_image_all_} />
+                </TouchableOpacity >
+              </View>
+              <View style={styles_.View_v15_all}>
+                <TextInput style={styles_.in_pu_all}
+                  underlineColorAndroid="transparent"
+                  placeholder="Enter reason of discard"
+                  autoCapitalize="none"
+                  paddingLeft={10}
+                  multiline={true}
+                  onChangeText={(DiscardReason) => this.setState({ DiscardReason })}
+                />
+
+              </View>
+              <TouchableHighlight onPress={() => {
+                this.Discard_Query();
+              }} style={styles_.buttonContainer_all}
+              // onPress={this.UserLoginFunction}
+              >
+                <Text style={styles_.button_tv_all}>Submit</Text>
+              </TouchableHighlight>
+            </Modal>
+          </View>
+
+        </View>
+
+        <View style={styles_.View_v16_all}>
+
+
+          <FlatList
+            data={this.state.dataSource}
+            keyExtractor={(item) => item.id}
+            ItemSeparatorComponent={this.FlatListItemSeparator}
+
+            extraData={this.state}
+            renderItem={({ item }) => (
+              <PopoverContainer >
+                <View style={styles_.Parent_View_Dash}>
+                  <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+                  <View style={styles_.View_v17_all}>
+                    <View style={styles_.View_v18_all}>
+                      <Image source={{ uri: this.state.imgPath + item.user_image }} style={styles_.im_all_v} />
+                      <TouchableOpacity underlayColor="#0ea457" onPress={() => {
+                        item.answerData.length != 0 ?
+                          this.toggleModal_Answer(item.question, item.category_name, item.added_on, item.user_image, item.query_id, item.answerData.expert_name, item.answerData.answer_date, item.answerData.expert_answer) : null
+                      }}
+                        style={styles_.View_v8_all}>
+                        <View >
+                          <Text style={styles_.tv_1_all}>{item.question}  </Text>
+                          <Text style={styles_.tv_2_cat_all}>Category: {item.category_name} </Text>
+                          <Text style={styles_.tv_3_add_all}>Ask: {item.added_on} </Text>
+                          {item.status == 2 ? <View style={styles_.View_v19_all}>
+                            <Text style={styles_.status_tv_all}>Status:</Text>
+                            <Text style={styles_.discard_tv_all}>Discarded</Text>
+                          </View> : null}
+
+                        </View>
+                      </TouchableOpacity>
+
+
+                      <View style={styles_.container_all}>
+                        {item.answerData.length != 0 ? <Image source={require('../imgs/forwardArr.png')} style={styles_.View_im_all} /> : null}
+
+                        {item.status == 0 ? <Popover placement={this.state.popoverPlacement} arrowWidth={12}
+                          arrowHeight={12} arrowColor="#0ea457" isVisible={this.state.isPopoverVisible === item.id} component={() => (
+                            <View style={styles_.View_v21_all} >
+                              <TouchableOpacity underlayColor="#0ea457"
+
+                                onPress={() => this.props.navigation.navigate('RespondByExpert', { 'query': item.question, 'category_name': item.category_name, 'added_on': item.added_on, 'query_id': item.id, 'enduser_image': item.user_image, 'imgPath': this.state.imgPath, 'All_Query': 'All_Query' })}
+                              >
+                                <Text style={styles_.respond_all_tv} > Respond    </Text>
+                              </TouchableOpacity>
+
+                              <TouchableOpacity underlayColor="#0ea457" onPress={() => {
+                                this.toggleModal(item.question, item.user_image, item.query_id);
+                              }}>
+                                <Text style={styles_.discard_all_tv}> Discard  </Text>
+                              </TouchableOpacity>
+                            </View>
+                          )}>
+                          <TouchableOpacity onPress={() => this.showPopover(item.id)}>
+                            <Image source={require('../imgs/dott.png')} style={styles_.dott_image_all_} />
+                          </TouchableOpacity>
+                        </Popover> : null}
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </PopoverContainer>
+
+            )}
+          />
+
+        </View>
+
+      </View>
+
+    )
+
+  }
+}
+
+

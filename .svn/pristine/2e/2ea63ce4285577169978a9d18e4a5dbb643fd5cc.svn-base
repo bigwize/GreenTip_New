@@ -1,0 +1,145 @@
+import React from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  TouchableHighlight,
+  Image,
+  ImageBackground,
+  Alert,
+  TouchableOpacity,
+  ActivityIndicator,
+  StatusBar,
+  BackHandler
+} from 'react-native';
+import {TextInputLayout} from 'rn-textinputlayout';
+
+export default class ChangePassword extends React.Component {
+    static navigationOptions = {
+        title: 'Change Password',
+        headerStyle: {
+            backgroundColor: '#0ea457',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleAlign: 'center',
+
+        headerTitleStyle: {
+            fontSize: 20,
+        },
+    };
+
+    constructor(props) {
+      super(props);
+      this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+      console.log("constructor props",props);
+      this.state = {
+        oldPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      }
+    }
+
+    componentWillMount() {
+        BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+    
+    componentWillUnmount() {
+        BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+    
+    handleBackButtonClick() {
+        console.log("hello_props", this.props);
+        this.props.navigation.goBack(null);
+        // BackHandler.exitApp();
+        return true;
+    }
+
+    // forgotPass(){
+    //   const { userEmail }  = this.state ;
+      
+    //   const formData = new FormData();
+    //   formData.append("email",userEmail);
+    //   //console.log(JSON.stringify(formData));
+    //   fetch('http://172.104.183.68/greentip/api/v1/authentication/forgot_password',{
+    //       method: 'POST',
+    //       body: formData,
+    //   }).then((response) => response.json())
+    //       .then((responseJson) => {
+    //           // If server response message same as Data Matched
+    //           console.log(responseJson);
+    //           if(responseJson.status == true){
+    //             Alert.alert('Success',responseJson.message);
+    //           }else{
+    //             Alert.alert('Error',responseJson.message);
+    //           }
+    //       }
+    //   ).catch((error) => {
+    //     Alert.alert('Error',error);
+    //   });
+    // }
+
+    render() {
+        return (
+            <View style={{ flex: 1 }}>
+                <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+                {/* <ImageBackground style={{width: '100%', height: '100%'}} resizeMode='stretch' source={require('../imgs/login-bg.png')} > */}
+    
+                <View style={styles.container}>
+                    <View style={{}}>
+                        <TextInputLayout style={{ marginHorizontal: 36 }}>
+                            <TextInput style={{ fontSize: 16, height: 40}} placeholder={'Old Password'} onChangeText={(oldPassword) => this.setState({oldPassword})}/>
+                        </TextInputLayout>
+                        <TextInputLayout style={{ marginHorizontal: 36 }}>
+                            <TextInput style={{ fontSize: 16, height: 40}} placeholder={'New Password'} onChangeText={(newPassword) => this.setState({newPassword})}/>
+                        </TextInputLayout>
+                        <TextInputLayout style={{ marginHorizontal: 36 }}>
+                            <TextInput style={{ fontSize: 16, height: 40}} placeholder={'Confirm New Password'} onChangeText={(confirmPassword) => this.setState({confirmPassword})}/>
+                        </TextInputLayout>
+                    </View>
+
+                    <View style={{ justifyContent: "center", alignItems: "center" }}>
+                        {this.state.isLoading && <ActivityIndicator size="large" color={"#00AD39"} />}
+                    </View>
+    
+                    <TouchableHighlight style={[styles.buttonContainer, styles.forgotButton]}>
+                        <Text style={styles.forgotText}>CHANGE PASSWORD</Text>
+                    </TouchableHighlight>
+                </View>
+            {/* </ImageBackground> */}
+            </View>
+        );
+    }
+};
+
+const styles = StyleSheet.create({
+    logoImg: {
+      width: 70+'%',
+      height: 20+'%',
+      marginTop: 15+'%',
+      marginBottom: 5+'%',
+      marginLeft: 15.5+'%'
+    },
+    buttonContainer: {
+      height:45,
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom:10,
+      width:'80%',
+      marginLeft:40,
+      borderRadius:3,
+    },
+    forgotButton: {
+      backgroundColor: "#0ea457",
+      marginTop:30,
+      justifyContent: 'center',
+    },
+    forgotText: {
+      color: 'white',
+      fontSize:16,
+      fontWeight:'bold',
+      
+    }
+});

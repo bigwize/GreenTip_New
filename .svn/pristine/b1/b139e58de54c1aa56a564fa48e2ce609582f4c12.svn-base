@@ -1,0 +1,434 @@
+import React, { Component } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    ScrollView,
+    TextInput,
+    Button,
+    TouchableOpacity,
+    TouchableHighlight,
+    Image,
+    ImageBackground,
+    Alert,
+    StatusBar,
+    Modal,
+    SafeAreaView,
+    ActivityIndicator
+} from 'react-native';
+import AsyncStorage from '@react-native-community/async-storage';
+import { DrawerActions } from 'react-navigation-drawer';
+import { BackHandler } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
+
+import Icon from 'react-native-vector-icons/FontAwesome';
+
+
+export default class AddExpert extends Component {
+
+
+    static navigationOptions = ({ navigation }) => {
+        const { params = {} } = navigation.state;
+        return {
+            title: 'Add Expert',
+            headerStyle: {
+                backgroundColor: '#0ea457',
+            },
+            headerTintColor: '#FFFFFF',
+            headerTitleAlign: 'center',
+            headerTitleStyle: {
+                fontSize: 20,
+            },
+            //  headerRight: <Icon style={{ marginLeft:15,color:'#fff' }} name={'edit'} size={25} onPress={() => params.handleSave()} />
+
+        };
+    };
+
+
+    constructor(props) {
+        super(props);
+        this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+        this.state = {
+            isLoading: false,
+            name: '',
+            email: '',
+            image: '',
+            contact_no: '',
+            company_name: '',
+            occupation: '',
+            education_qualification: '',
+            expertise_field: '',
+            visible: false,
+            isVisible: false, //state of modal default false  ,
+            mobile: '',
+            email_save: '',
+            companyname: '',
+            Qualification: '',
+            Expertise: '',
+            Occupation: ''
+        }
+    }
+
+
+
+    componentWillMount() {
+        BackHandler.addEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    componentWillUnmount() {
+        BackHandler.removeEventListener('hardwareBackPress', this.handleBackButtonClick);
+    }
+
+    handleBackButtonClick() {
+        console.log("hello_props", this.props);
+        this.props.navigation.goBack(null);
+        // BackHandler.exitApp();
+        return true;
+    }
+
+
+
+
+
+
+
+
+
+    render() {
+
+
+        return (
+            <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+                <View style={{ flex: 1, flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
+                    <StatusBar barStyle="dark-content" backgroundColor="#0ea457" />
+
+                    <View style={{ flex: 1, flexDirection: 'column', backgroundColor: '#FFFFFF' }}>
+
+                        <View style={{ flexDirection: 'row', padding: 10 }}>
+
+                            <Image source={{ uri: 'http://grcgreentip.com/assets/uploads/users/72a65ac0c962328c5589de14a72b8b4e.jpg' }}
+                                style={{
+                                    width: 70, height: 70, borderRadius: 150 / 2, marginLeft: 10
+                                }} />
+                            <Icon name={'edit'} containerStyle={styles.icon} onPress={console.log('I was clicked')} />
+
+                            <View style={{ flex: 1, flexDirection: 'column', height: '100%' }}>
+                                <Text style={{ color: '#444', padding: 5, fontSize: 16, color: '#3C3C3C', marginLeft: 10, marginRight: 5, marginTop: 20, alignContent: 'center' }}>Add Image</Text>
+                            </View>
+                        </View>
+
+
+                        <View style={{ margin: 5 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'First name'}
+
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Last name'}
+
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Email'}
+                                keyboardType={'email-address'}
+
+                            ></TextInput>
+
+                        </View>
+
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+
+                                placeholder={'Password'}
+                                keyboardType={'visible-password'}
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Company name'}
+
+
+                            >
+
+                            </TextInput>
+
+                        </View>
+
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Occupation'}
+
+
+                            ></TextInput>
+
+                        </View>
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Education Qualification'}
+
+
+
+
+                            ></TextInput>
+                        </View>
+
+                        <View style={{ margin: 5, marginTop: 8 }}>
+                            <TextInput style={{ height: 45, width: "90%", borderColor: '#C8C8C8', borderWidth: 1, marginLeft: 15, marginRight: 15, marginTop: 3, paddingLeft: 10 }}
+                                placeholder={'Area of Expertise fields'}
+
+                            ></TextInput>
+
+                        </View>
+
+
+
+                        <TouchableOpacity
+                            onPress={() => this.Save_Profile()}
+                            style={{
+                                width: '100%',
+                                height: 50,
+                                backgroundColor: '#0ea457',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                position: 'absolute',
+                                bottom: 0
+                            }}
+                        >
+
+                            <Text style={{ color: 'white', fontSize: 20 }}>Save</Text>
+                        </TouchableOpacity>
+
+
+                    </View>
+
+
+
+
+                </View>
+
+            </ScrollView>
+        )
+    }
+}
+
+
+const stylesIndi = StyleSheet.create({
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 70
+    },
+    activityIndicator: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 80
+    }
+})
+
+
+const stylesSpinner = StyleSheet.create({
+    spinnerTextStyle: {
+        color: '#F5F5F5'
+    },
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#F5FCFF'
+    },
+    welcome: {
+        fontSize: 20,
+        textAlign: 'center',
+        margin: 10
+    },
+    instructions: {
+        textAlign: 'center',
+        color: '#333333',
+        marginBottom: 5
+    }
+});
+
+
+const stylesssss = StyleSheet.create({
+    container: {
+
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+    },
+    inputContainer: {
+        borderBottomColor: '#F5FCFF',
+        borderRadius: 3,
+        borderBottomWidth: 1,
+        width: '90%',
+        height: 45,
+        marginBottom: 20,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    inputs: {
+        height: 45,
+        marginLeft: 16,
+        borderBottomColor: '#FFFFFF',
+        flex: 1,
+        textAlign: 'left'
+    },
+    input: {
+        margin: 5,
+        height: 100,
+        borderColor: '#F4F4F4',
+        borderWidth: 1,
+        marginBottom: 10,
+        textAlignVertical: 'top',
+    },
+    inputIcon: {
+        width: 30,
+        height: 30,
+        marginLeft: 15,
+        justifyContent: 'center'
+    },
+    buttonContainer: {
+        height: 55,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        borderRadius: 3,
+    },
+    signupButton: {
+        backgroundColor: "#00AD39",
+        justifyContent: 'center',
+    },
+    loginButton: {
+        backgroundColor: "#0ea457",
+        justifyContent: 'center',
+        width: '100%'
+    },
+    signUpText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+
+    },
+    circle: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,   //half radius will make it cirlce,
+        backgroundColor: 'red'
+    },
+    headline: {
+        textAlign: 'center', // <-- the magic
+        fontWeight: 'bold',
+        fontSize: 18,
+        marginTop: 0,
+        width: 200,
+        backgroundColor: 'yellow',
+    },
+    loginText: {
+        color: 'white',
+        fontSize: 18,
+
+
+    }
+});
+
+const styless = StyleSheet.create({
+    MainContainer: {
+        alignItems: 'center',
+        margin: 5,
+        paddingTop: (Platform.OS === 'ios') ? 20 : 0
+    }
+});
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+
+    },
+
+    sideMenuIcon:
+    {
+
+        marginRight: 10,
+        marginLeft: 20
+
+    },
+    menuText: {
+
+        fontSize: 16,
+        color: '#444',
+        marginLeft: 5,
+
+
+    },
+    inputContainer: {
+        borderBottomColor: '#F5FCFF',
+        borderRadius: 3,
+        borderBottomWidth: 1,
+        width: '90%',
+        height: 45,
+        marginBottom: 20,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    inputs: {
+        height: 45,
+        marginLeft: 16,
+        borderBottomColor: '#FFFFFF',
+        flex: 1,
+    },
+    inputIcon: {
+        width: 30,
+        height: 30,
+        marginLeft: 15,
+        justifyContent: 'center'
+    },
+
+    buttonContainer: {
+        height: 45,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 10,
+        width: '80%',
+        marginLeft: 40,
+        borderRadius: 3,
+    },
+    signupButton: {
+        backgroundColor: "#00AD39",
+        marginTop: 30,
+        justifyContent: 'center',
+    },
+    signUpText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+    }
+});
